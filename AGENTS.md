@@ -1,0 +1,66 @@
+# AGENTS.md
+
+本文件给在本仓库里工作的 agent 看：说清这个仓库从哪来、边界在哪、改动怎么记。
+
+## 来源与基线（必读）
+
+本仓库是 [flyun/chatAir](https://github.com/flyun/chatAir) 的派生版本，不是原创项目。
+
+- 上游仓库：`https://github.com/flyun/chatAir`
+- 上游基线提交：`8f192a4de4a9c0ece6cf1b0e171ddf78956610db`（短哈希 `8f192a4`）
+- 该提交时间与说明：2025-07-16 08:22:09 +0800，*修复自动隐藏推理过程重启失效问题 fix #106 / 增加 gemini-2.5-pro、gemini-2.5-flash 模型*
+- 基线所在上游分支：`chatair`
+
+本仓库由该提交的**工作树快照**重新起史：本仓库的首次提交即基线内容（去掉了 `ScreenShots/` 图文素材与上游历史），不带上游的提交链、tag，也不是 GitHub 意义上的 fork（没有 fork 关系，只是一个独立仓库）。此后所有提交都是本仓库的改动。
+
+上游仍是只读参考，不要把本仓库的改动当成上游行为来描述。
+
+### 判断某段代码是不是我们改的
+
+本仓库历史从"基线快照"这一次提交开始，所以**本仓库的每一次提交都是我们的改动**，首个提交（`git log --reverse --oneline | head -1`）等于上游基线内容。要确认某个文件与上游是否一致，先拿到上游对象：
+
+```
+git remote add upstream https://github.com/flyun/chatAir.git 2>/dev/null || true
+git fetch upstream
+```
+
+然后：
+
+- 工作树/HEAD 与基线比较：`git diff 8f192a4de4a9c0ece6cf1b0e171ddf78956610db -- <路径>`
+- 本仓库自有改动列表：`git log --oneline`（全部都是）
+- 上游后来又改了什么（仅参考，不要自动合入、也不要把上游提交并进本仓库历史）：`git log 8f192a4..upstream/chatair --oneline`
+
+注意：本仓库历史**不以上游提交为父**，`8f192a4..HEAD` 这类区间写法在本仓库里不成立，别拿来判断归属。
+
+### 溯源纪律
+
+- 任何面向用户的改动说明、提交信息、对外文档，凡涉及"哪些是上游的、哪些是我们加的"，都以基线 `8f192a4de4a9c0ece6cf1b0e171ddf78956610db` 为分界线表述，不要含糊成"原项目"。
+- 保持单一线性历史：不要为了"看起来像上游"而把上游提交、tag 合进来，也不要改写首个提交。
+- 不要删除上游署名、GPL-3.0 许可文本或 JetBrains 致谢这类来源信息。
+
+## 仓库概况
+
+ChatAir 是原生 Android 客户端（ChatGPT / Gemini / Claude / DeepSeek 等），基于 Telegram 的 `TMessagesProj` 骨架改造。
+
+- 主模块：`TMessagesProj/`（应用主体与 UI）
+- 各渠道壳工程：`TMessagesProj_App/`、`TMessagesProj_AppHuawei/`、`TMessagesProj_AppHockeyApp/`
+- API 层：`openai_api/`、`openai_client/`、`openai_service/`
+- Markdown 渲染：`markwon-*`、`base/`
+- 构建脚本：Gradle 7.x + AGP 7.2.2，`compileSdk 34`、`minSdk 19`、`versionName` 见 `TMessagesProj/build.gradle`
+- 体积大头：`TMessagesProj/`（约 380 MB，含 Telegram 骨架的 native 库与资源）；`ScreenShots/` 图文素材已在本仓库中移除，不要重新加回来
+
+## 工程约定
+
+- README 只写文字：功能、构建、安装、来源。不放产品截图轮播、不放商店徽章图，示例用代码块或命令行即可。
+- 新增大体积素材（截图、录屏、apk、模型文件）不要进主仓库；确有需要就放到发布产物或外部存储，并在文档里给链接。
+- 文档默认中文，面向开发者的说明保持简短、可执行。
+- 构建走 `./gradlew assembleDebug` 之类标准入口，不要提交本地的 `local.properties`、签名文件、`*.keystore`、IDE 配置。
+- 改动优先小而聚焦，一次提交一件事；提交信息首行写清"改了什么 + 为什么"。
+
+## 改动后要同步的文档
+
+改到以下内容时，顺手更新对应文档，不要留旧说法：
+
+- 新增/移除模块、调整构建配置 → 本文件"仓库概况"
+- 引入本地特有行为（自定义服务器、模型列表、UI 改动）→ README 的功能段落里标明"本仓库相对上游的差异"
+- 依赖升级或 SDK 版本变化 → 本文件构建参数与 README 构建说明

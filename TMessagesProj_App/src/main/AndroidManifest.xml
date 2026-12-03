@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="org.telegram.messenger.regular"
+    android:installLocation="auto">
+
+<!--    <uses-permission android:name="android.permission.READ_CONTACTS" tools:node="remove"/>-->
+<!--    <uses-permission android:name="android.permission.WRITE_CONTACTS" tools:node="remove"/>-->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove"/>
+<!--    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"  tools:node="remove"/>-->
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS"  tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"  tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
+<!--    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />-->
+<!--    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:node="remove" />-->
+<!--    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" tools:node="remove" />-->
+<!--    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />-->
+
+    <application android:name="info.flyun.chatair.ApplicationLoaderImpl" tools:replace="name">
+        <service android:name="info.flyun.chatair.GoogleVoiceClientService" android:exported="true"/>
+        <activity
+            android:name="info.flyun.chatair.GoogleVoiceClientActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.voicesearch.SEND_MESSAGE_TO_CONTACTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
