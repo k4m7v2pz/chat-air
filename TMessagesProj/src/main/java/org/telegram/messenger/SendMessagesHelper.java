@@ -7034,10 +7034,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                     message.silent = false;
                                     message.user_id = baseMessage.getDialog_id();
 
-                                    if (result.getUsage() == null) return;
                                     message.chat_air = true;
-                                    message.promptTokens = result.getUsage().getPromptTokens();
-                                    message.completionTokens = result.getUsage().getCompletionTokens();
+                                    // 不少 OpenAI 兼容端点不返回 usage，不能因此把整条回复丢掉
+                                    if (result.getUsage() != null) {
+                                        message.promptTokens = result.getUsage().getPromptTokens();
+                                        message.completionTokens = result.getUsage().getCompletionTokens();
+                                    }
 
                                     //保存聊天id
                                     getUserConfig().saveConfig(false);

@@ -2569,9 +2569,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
-        if (BuildVars.IS_CHAT_AIR && getSendMessagesHelper().isRequesting()) {
-            getNotificationCenter().postNotificationName(NotificationCenter.cancelRequest);
-        }
+        // 离开会话不再掐断生成：请求由 SendMessagesHelper 持有，回复完成后照常落库
         if (chatActivityEnterView != null) {
             chatActivityEnterView.onDestroy();
         }
