@@ -1,38 +1,38 @@
 # ChatAir
 
-An Android chat client for large-language-model APIs. Its interface is the self-drawn Messenger UI of Telegram 7.x, carried over from Telegram's `TMessagesProj`; no Telegram account is involved, and a single API address plus a key is all the configuration required.
+面向大模型 API 的 Android 聊天客户端。界面沿用 Telegram 7.x 自绘的 Messenger，来自 Telegram 的 `TMessagesProj` 骨架；不涉及 Telegram 账号，配置 API 地址与密钥即可使用。
 
-## Provenance
+## 来源
 
-This repository starts from a working-tree snapshot of [flyun/chatAir](https://github.com/flyun/chatAir) at upstream commit `8f192a4de4a9c0ece6cf1b0e171ddf78956610db` (2025-07-16, "修复自动隐藏推理过程重启失效问题 fix #106 / 增加 gemini-2.5-pro、gemini-2.5-flash 模型", branch `chatair`). It is an independent repository, not a GitHub fork: upstream commit history, tags and screenshot assets are not carried over. Every commit here is maintained locally. See [AGENTS.md](AGENTS.md) for how provenance is tracked.
+本仓库以 [flyun/chatAir](https://github.com/flyun/chatAir) 上游提交 `8f192a4de4a9c0ece6cf1b0e171ddf78956610db`（2025-07-16，*修复自动隐藏推理过程重启失效问题 fix #106 / 增加 gemini-2.5-pro、gemini-2.5-flash 模型*，分支 `chatair`）的工作树快照为起点。它是独立仓库，不是 GitHub fork——上游的提交历史、tag 与截图素材都没有带过来，此后的每次提交均由本仓库维护。溯源方式见 [AGENTS.md](AGENTS.md)。
 
-## Features
+## 功能
 
-- **Native and fast**: a real Android UI instead of a WebView wrapper.
-- **Multiple providers**: OpenAI-compatible APIs, Gemini, Claude and DeepSeek, with custom base URLs (OpenRouter, one-api, Ollama, self-hosted gateways).
-- **Markdown and code highlighting** for readable answers.
-- **Customizable**: system prompts, model choice, temperature, history length, reply length limits.
-- **Themes**: dark mode and configurable color schemes.
-- **Image input** for vision-capable models.
-- **Multilingual**: English, Simplified Chinese, Traditional Chinese, French, Italian, Spanish, German, Dutch, Arabic, Portuguese, Japanese, Korean, Russian, Vietnamese, Indonesian.
+- **流畅**：Java 直绘 View，不使用 WebView，也不套跨平台框架。
+- **多后端**：支持 OpenAI 兼容接口、Gemini、Claude、DeepSeek，可换 OpenRouter / one-api / Ollama 等自定义服务器地址。
+- **专业**：Markdown 渲染与代码高亮。
+- **定制**：自定义 Prompt、模型、温度、历史记录与回复长度限制。
+- **主题**：暗黑模式与自定义配色。
+- **识图**：支持图片输入（需模型具备视觉能力）。
+- **多语**：英语、简体中文、繁体中文、法语、意大利语、西班牙语、德语、荷兰语、阿拉伯语、葡萄牙语、日语、韩语、俄语、越南语、印尼语。
 
-## Build
+## 构建
 
-Requirements: JDK 17, Android SDK with `compileSdk 34`, Gradle wrapper included.
+需要 JDK 17 与 `compileSdk 34` 的 Android SDK，仓库自带 Gradle wrapper：
 
 ```
 ./gradlew assembleDebug
 ```
 
-Release builds for the different distribution channels live in `TMessagesProj_App*` modules. Put your own signing config in a local, uncommitted file — never commit keystores or `local.properties`.
+各发行渠道的壳工程在 `TMessagesProj_App*` 模块。签名配置请放本地未纳入版本控制的文件，不要提交 keystore 或 `local.properties`。
 
-## Layout
+## 目录
 
-- `TMessagesProj/` — main app module (UI, chat, settings)
-- `TMessagesProj_App*` — per-channel shells
-- `openai_api/`, `openai_client/`, `openai_service/` — provider layer
-- `markwon-*`, `base/` — Markdown rendering and shared code
+- `TMessagesProj/` —— 应用主体（UI、聊天、设置）
+- `TMessagesProj_App*` —— 各渠道壳工程
+- `openai_api/`、`openai_client/`、`openai_service/` —— 模型接口层
+- `markwon-*`、`base/` —— Markdown 渲染与公共代码
 
-## License and credits
+## 许可与致谢
 
-GPL-3.0, inherited from upstream — see [LICENSE](LICENSE). Original project and authorship: [flyun/chatAir](https://github.com/flyun/chatAir). Thanks to JetBrains for open-source IDE licences.
+GPL-3.0，继承自上游，见 [LICENSE](LICENSE)。原作者与项目：[flyun/chatAir](https://github.com/flyun/chatAir)。感谢 JetBrains 提供开源 IDE 授权。
