@@ -3604,6 +3604,14 @@
     <string name="Prompts">Prompts</string>
     <string name="ModifyPrompts">Modify prompts</string>
     <string name="AddPrompt">Add Prompt</string>
+    <string name="PromptCreateNew">New prompt</string>
+    <string name="PromptImportFromClipboard">Import from clipboard</string>
+    <string name="PromptImportFromFile">Import from file</string>
+    <string name="PromptTitle">Title</string>
+    <string name="PromptContent">Content</string>
+    <string name="PromptImportEmpty">Nothing to import</string>
+    <string name="PromptImportFailed">Import failed</string>
+    <string name="PromptImportedCount">Imported %1$d prompt(s)</string>
     <string name="EmailMe">Email me</string>
     <string name="AskAQuestionUrl">https://github.com/flyun/chatAir/discussions</string>
     <string name="FaqUrl">https://github.com/flyun/chatAir/wiki/Common-problem</string>

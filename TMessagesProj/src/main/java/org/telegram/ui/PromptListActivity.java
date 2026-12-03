@@ -1,17 +1,31 @@
 package org.telegram.ui;
 
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Canvas;
+import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
@@ -35,6 +49,10 @@ import org.telegram.ui.Components.NumberTextView;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SlideChooseView;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -75,6 +93,10 @@ class PromptListActivity extends BaseFragment {
     private List<PromptBean> promptList = new ArrayList<>();
 
     private List<PromptBean> internalPromptList = new ArrayList<>();
+
+    private static final String PROMPTS_PREFS_KEY = "air_prompts_v1";
+    private static final int REQUEST_CODE_IMPORT_FILE = 4001;
+    private static final int PROMPT_NUM_BASE = 1000;
 
     public class TextDetailPromptCell extends FrameLayout {
 
@@ -187,6 +209,7 @@ class PromptListActivity extends BaseFragment {
                 promptChat(bean);
 
             } else if (position == promptAddRow) {
+                showAddPromptMenu();
             }
 
         });
@@ -274,101 +297,264 @@ class PromptListActivity extends BaseFragment {
     }
 
     private void initData() {
+        // 上游内置的提示词清单已移除，提示词全部由用户自己导入。
+        loadPrompts();
+    }
 
-        boolean isZh = "zh".equals(LocaleController.getInstance().getCurrentLocaleInfo().shortName);
-
-        if (isZh) {
-            internalPromptList.add(new PromptBean(
-                    1,
-                    LocaleController.getString(R.string.ModelTranslationTitle),
-                    LocaleController.getString(R.string.ModelTranslationDesc),
-                    LocaleController.getString(R.string.ModelTranslationContent)));
-            internalPromptList.add(new PromptBean(
-                    2,
-                    LocaleController.getString(R.string.PictureModelTranslationTitle),
-                    LocaleController.getString(R.string.PictureModelTranslationDesc),
-                    LocaleController.getString(R.string.PictureModelTranslationContent)));
+    private void loadPrompts() {
+        internalPromptList.clear();
+        String raw = MessagesController.getGlobalMainSettings().getString(PROMPTS_PREFS_KEY, null);
+        if (TextUtils.isEmpty(raw)) {
+            return;
         }
+        try {
+            JSONArray array = new JSONArray(raw);
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject object = array.optJSONObject(i);
+                if (object == null) {
+                    continue;
+                }
+                String content = object.optString("content", "");
+                if (TextUtils.isEmpty(content)) {
+                    continue;
+                }
+                internalPromptList.add(new PromptBean(
+                        object.optInt("num", PROMPT_NUM_BASE + i),
+                        object.optString("title", ""),
+                        object.optString("description", ""),
+                        content
+                ));
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+    }
 
-        internalPromptList.add(new PromptBean(
-                101,
-                LocaleController.getString(R.string.WritingAssistantTitle),
-                LocaleController.getString(R.string.WritingAssistantDesc),
-                LocaleController.getString(R.string.WritingAssistantContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                102,
-                LocaleController.getString(R.string.EmojiWritingTitle),
-                LocaleController.getString(R.string.EmojiWritingDesc),
-                LocaleController.getString(R.string.EmojiWritingContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                103,
-                LocaleController.getString(R.string.ScademicianTitle),
-                LocaleController.getString(R.string.ScademicianDesc),
-                LocaleController.getString(R.string.ScademicianContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                104,
-                LocaleController.getString(R.string.ThesisReplyTitle),
-                LocaleController.getString(R.string.ThesisReplyDesc),
-                LocaleController.getString(R.string.ThesisReplyContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                105,
-                LocaleController.getString(R.string.EnglishTranslatorTitle),
-                LocaleController.getString(R.string.EnglishTranslatorDesc),
-                LocaleController.getString(R.string.EnglishTranslatorContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                106,
-                LocaleController.getString(R.string.StackoverflowAnswerTitle),
-                LocaleController.getString(R.string.StackoverflowAnswerDesc),
-                LocaleController.getString(R.string.StackoverflowAnswerContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                107,
-                LocaleController.getString(R.string.CodeAnythingNowTitle),
-                LocaleController.getString(R.string.CodeAnythingNowDesc),
-                LocaleController.getString(R.string.CodeAnythingNowContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                108,
-                LocaleController.getString(R.string.CodeInterpreterTitle),
-                LocaleController.getString(R.string.CodeInterpreterDesc),
-                LocaleController.getString(R.string.CodeInterpreterContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                109,
-                LocaleController.getString(R.string.SummaryTitle),
-                LocaleController.getString(R.string.SummaryDesc),
-                LocaleController.getString(R.string.SummaryContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                110,
-                LocaleController.getString(R.string.AIAssistedDoctorTitle),
-                LocaleController.getString(R.string.AIAssistedDoctorDesc),
-                LocaleController.getString(R.string.AIAssistedDoctorContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                111,
-                LocaleController.getString(R.string.AIPsychotherapyExperienceTitle),
-                LocaleController.getString(R.string.AIPsychotherapyExperienceDesc),
-                LocaleController.getString(R.string.AIPsychotherapyExperienceContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                112,
-                LocaleController.getString(R.string.AILegalAdvisorTitle),
-                LocaleController.getString(R.string.AILegalAdvisorDesc),
-                LocaleController.getString(R.string.AILegalAdvisorContent)
-        ));
-        internalPromptList.add(new PromptBean(
-                113,
-                LocaleController.getString(R.string.DraftingContractsTitle),
-                LocaleController.getString(R.string.DraftingContractsDesc),
-                LocaleController.getString(R.string.DraftingContractsContent)
-        ));
+    private void savePrompts() {
+        try {
+            JSONArray array = new JSONArray();
+            for (PromptBean bean : internalPromptList) {
+                JSONObject object = new JSONObject();
+                object.put("num", bean.num);
+                object.put("title", bean.title);
+                object.put("description", bean.description);
+                object.put("content", bean.content);
+                array.put(object);
+            }
+            MessagesController.getGlobalMainSettings().edit()
+                    .putString(PROMPTS_PREFS_KEY, array.toString()).apply();
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+    }
 
+    private int nextPromptNum() {
+        int max = PROMPT_NUM_BASE;
+        for (PromptBean bean : internalPromptList) {
+            if (bean.num > max) {
+                max = bean.num;
+            }
+        }
+        return max + 1;
+    }
+
+    private void addPrompt(String title, String description, String content) {
+        if (TextUtils.isEmpty(content)) {
+            return;
+        }
+        internalPromptList.add(new PromptBean(nextPromptNum(), title, description, content));
+        savePrompts();
+        updateRows(true);
+    }
+
+    private void showToast(int resId) {
+        Context context = getParentActivity();
+        if (context != null) {
+            Toast.makeText(context, LocaleController.getString(resId), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showAddPromptMenu() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        CharSequence[] items = new CharSequence[]{
+                LocaleController.getString(R.string.PromptCreateNew),
+                LocaleController.getString(R.string.PromptImportFromClipboard),
+                LocaleController.getString(R.string.PromptImportFromFile)
+        };
+        builder.setItems(items, (dialog, which) -> {
+            switch (which) {
+                case 0:
+                    showEditPromptDialog("", "");
+                    break;
+                case 1:
+                    importFromClipboard();
+                    break;
+                case 2:
+                    importFromFile();
+                    break;
+            }
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
+    }
+
+    private void showEditPromptDialog(String initialTitle, String initialContent) {
+        Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int padding = AndroidUtilities.dp(16);
+        layout.setPadding(padding, AndroidUtilities.dp(8), padding, 0);
+
+        EditText titleInput = new EditText(context);
+        titleInput.setHint(LocaleController.getString(R.string.PromptTitle));
+        titleInput.setSingleLine(true);
+        titleInput.setText(initialTitle);
+        layout.addView(titleInput, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT,
+                LayoutHelper.WRAP_CONTENT));
+
+        EditText contentInput = new EditText(context);
+        contentInput.setHint(LocaleController.getString(R.string.PromptContent));
+        contentInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        contentInput.setMinLines(6);
+        contentInput.setGravity(Gravity.TOP | Gravity.LEFT);
+        contentInput.setText(initialContent);
+        layout.addView(contentInput, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT,
+                LayoutHelper.WRAP_CONTENT));
+
+        ScrollView scrollView = new ScrollView(context);
+        scrollView.addView(layout);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle(LocaleController.getString(R.string.PromptCreateNew));
+        builder.setView(scrollView);
+        builder.setPositiveButton(LocaleController.getString(R.string.OK), (dialog, which) -> {
+            String content = contentInput.getText().toString().trim();
+            if (TextUtils.isEmpty(content)) {
+                return;
+            }
+            String title = titleInput.getText().toString().trim();
+            if (TextUtils.isEmpty(title)) {
+                title = content.length() > 24 ? content.substring(0, 24) : content;
+            }
+            String description = content.length() > 60 ? content.substring(0, 60) : content;
+            addPrompt(title, description, content);
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
+    }
+
+    private void importFromClipboard() {
+        Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(
+                Context.CLIPBOARD_SERVICE);
+        if (clipboard == null || !clipboard.hasPrimaryClip()
+                || clipboard.getPrimaryClip() == null
+                || clipboard.getPrimaryClip().getItemCount() == 0) {
+            showToast(R.string.PromptImportEmpty);
+            return;
+        }
+        ClipData clip = clipboard.getPrimaryClip();
+        CharSequence text = clip.getItemAt(0).coerceToText(context);
+        if (TextUtils.isEmpty(text)) {
+            showToast(R.string.PromptImportEmpty);
+            return;
+        }
+        showEditPromptDialog("", text.toString().trim());
+    }
+
+    private void importFromFile() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        try {
+            startActivityForResult(intent, REQUEST_CODE_IMPORT_FILE);
+        } catch (Exception e) {
+            FileLog.e(e);
+            showToast(R.string.PromptImportFailed);
+        }
+    }
+
+    @Override
+    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQUEST_CODE_IMPORT_FILE) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                importPromptsFromUri(data.getData());
+            }
+            return;
+        }
+        super.onActivityResultFragment(requestCode, resultCode, data);
+    }
+
+    private void importPromptsFromUri(Uri uri) {
+        Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        String text = null;
+        try (InputStream inputStream = context.getContentResolver().openInputStream(uri)) {
+            if (inputStream != null) {
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                StringBuilder builder = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    builder.append(line).append('\n');
+                }
+                text = builder.toString();
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+        if (TextUtils.isEmpty(text)) {
+            showToast(R.string.PromptImportFailed);
+            return;
+        }
+        String trimmed = text.trim();
+        int imported = 0;
+        if (trimmed.startsWith("[")) {
+            try {
+                JSONArray array = new JSONArray(trimmed);
+                for (int i = 0; i < array.length(); i++) {
+                    JSONObject object = array.optJSONObject(i);
+                    if (object == null) {
+                        continue;
+                    }
+                    String content = object.optString("content", object.optString("prompt", ""));
+                    if (TextUtils.isEmpty(content)) {
+                        continue;
+                    }
+                    addPrompt(object.optString("title", ""),
+                            object.optString("description", ""), content);
+                    imported++;
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        }
+        if (imported == 0) {
+            String name = uri.getLastPathSegment();
+            if (name == null) {
+                name = "";
+            }
+            int dot = name.lastIndexOf('.');
+            if (dot > 0) {
+                name = name.substring(0, dot);
+            }
+            String description = trimmed.length() > 60 ? trimmed.substring(0, 60) : trimmed;
+            addPrompt(name, description, trimmed);
+            imported = 1;
+        }
+        Toast.makeText(context, LocaleController.formatString(R.string.PromptImportedCount,
+                imported), Toast.LENGTH_SHORT).show();
     }
 
     private void promptChat(PromptBean promptBean) {
@@ -626,11 +812,8 @@ class PromptListActivity extends BaseFragment {
         public int getItemViewType(int position) {
             if (position == promptShadowRow) {
                 return VIEW_TYPE_SHADOW;
-//            } else if (position == proxyAddRow || position == deleteAllRow) {
-//                return VIEW_TYPE_TEXT_SETTING;
-//            } else if (position == useProxyRow || position == rotationRow || position ==
-//            callsRow) {
-//                return VIEW_TYPE_TEXT_CHECK;
+            } else if (position == promptAddRow) {
+                return VIEW_TYPE_TEXT_SETTING;
             } else if (position == promptListHeaderRow) {
                 return VIEW_TYPE_HEADER;
 //            } else if (position == rotationTimeoutRow) {
@@ -650,7 +833,8 @@ class PromptListActivity extends BaseFragment {
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
-            return position >= promptStartRow && position < promptEndRow;
+            return (position >= promptStartRow && position < promptEndRow)
+                    || position == promptAddRow;
         }
     }
 
