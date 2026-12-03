@@ -1,6 +1,6 @@
 # ChatAir
 
-ChatGPT、Gemini、Claude、DeepSeek 的原生 Android 客户端，基于 Telegram 的 `TMessagesProj` 骨架改造。
+接 OpenAI 兼容接口的原生 Android 聊天客户端（ChatGPT、Gemini、Claude、DeepSeek 及自建网关）。界面沿用 Telegram 7.x 的 Messenger，来自 Telegram 的 `TMessagesProj` 骨架——不涉及 Telegram 账号，填 API 地址和 key 即可用。
 
 ## 来源
 

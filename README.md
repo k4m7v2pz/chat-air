@@ -1,6 +1,6 @@
 # ChatAir
 
-A native Android client for ChatGPT, Gemini, Claude and DeepSeek. Built on top of Telegram's `TMessagesProj` skeleton.
+A native Android chat client that talks to OpenAI-compatible endpoints (ChatGPT, Gemini, Claude, DeepSeek, self-hosted gateways). The UI is Telegram 7.x's messenger interface, carried over from Telegram's `TMessagesProj` — no Telegram account is involved, you just point it at an API address and key.
 
 ## Provenance
 
