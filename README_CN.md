@@ -1,6 +1,6 @@
 # ChatAir
 
-接 OpenAI 兼容接口的原生 Android 聊天客户端（ChatGPT、Gemini、Claude、DeepSeek 及自建网关）。界面沿用 Telegram 7.x 的 Messenger，来自 Telegram 的 `TMessagesProj` 骨架——不涉及 Telegram 账号，填 API 地址和 key 即可用。
+接各类大模型 API 的原生 Android 聊天客户端：填上 API 地址和 key 就能用。界面沿用 Telegram 7.x 的 Messenger，来自 Telegram 的 `TMessagesProj` 骨架——不涉及 Telegram 账号。
 
 ## 来源
 
