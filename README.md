@@ -1,6 +1,6 @@
 # ChatAir
 
-A native Android chat client for large-language-model APIs: point it at an API address and a key, and it just works. The UI is Telegram 7.x's messenger, carried over from Telegram's `TMessagesProj`; no Telegram account is involved.
+An Android chat client for large-language-model APIs. Its interface is the self-drawn Messenger UI of Telegram 7.x, carried over from Telegram's `TMessagesProj`; no Telegram account is involved, and a single API address plus a key is all the configuration required.
 
 ## Provenance
 
