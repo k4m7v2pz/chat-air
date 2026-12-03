@@ -628,8 +628,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
                         Intent mailer = new Intent(Intent.ACTION_SENDTO);
                         mailer.setData(Uri.parse("mailto:"));
-                        mailer.putExtra(Intent.EXTRA_EMAIL, new String[]{"flyun50@gmail.com"});
-                        mailer.putExtra(Intent.EXTRA_SUBJECT, "Android ChatAir issue " + version);
+                        // 收件人留空，由用户在系统邮件客户端里自己填写，避免默认发往上游作者。
+                        mailer.putExtra(Intent.EXTRA_SUBJECT, "App issue " + version);
                         mailer.putExtra(Intent.EXTRA_TEXT, "App version: " + version + "\nOS version: SDK " + Build.VERSION.SDK_INT + "\nDevice Name: " + Build.MANUFACTURER + Build.MODEL + "\nLocale: " + Locale.getDefault());
 
                         startActivity(Intent.createChooser(mailer, "Send email..."));
