@@ -47,6 +47,7 @@ ChatAir 是原生 Android 客户端（ChatGPT / Gemini / Claude / DeepSeek 等�
 - API 层：`lib/openai-api/`、`lib/openai-client/`、`lib/openai-service/`
 - Markdown 渲染：`lib/markwon-*`、`lib/base/`
 - 模拟器：`scripts/emu-start.sh` 经 launchd（`local.chat-air.emu`）后台启动 echo-test，不要再用 Terminal.app 手动拉起
+- 工具脚本：`scripts/apk-diff.py`（比对两个 APK）、`scripts/apk-from-bundle.py`（从 AAB 还原 APK）、`scripts/emu-start.sh`（启动模拟器）；仓库根只放构建脚本与文档
 - 构建脚本：Gradle 7.x + AGP 7.2.2，`compileSdk 34`、`minSdk 19`、`versionName` 见 `lib/telegram-core/build.gradle`
 - 体积大头：`lib/telegram-core/`（约 380 MB，含 Telegram 骨架的 native 库与资源）；`ScreenShots/` 图文素材已在本仓库中移除，不要重新加回来
 
