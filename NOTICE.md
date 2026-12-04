@@ -19,16 +19,16 @@
 
 | 组件 | 位置 | 许可 |
 |------|------|------|
-| BoringSSL | `TMessagesProj/jni/boringssl/` | OpenSSL/ISC 风格，见目录内 `LICENSE` |
-| FFmpeg | `TMessagesProj/jni/ffmpeg/` | LGPL-2.1+，若构建时启用 `--enable-gpl` 则为 GPL；见 `COPYING.*` 与 `LICENSE.md` |
-| SQLite | `TMessagesProj/jni/sqlite/` | 公有领域 |
-| Opus | `TMessagesProj/jni/opus/` | BSD，见 `COPYING` |
-| libwebp | `TMessagesProj/jni/libwebp/` | BSD，见 `COPYING` |
-| mozjpeg | `TMessagesProj/jni/mozjpeg/` | IJG/BSD 风格 |
-| rlottie | `TMessagesProj/jni/rlottie/` | 见 `licenses/` 下各文件 |
-| WebRTC / tgcalls 相关 | `TMessagesProj/jni/voip/`、`TMessagesProj/jni/third_party/` | BSD 等，见各子目录 `LICENSE`/`COPYING` |
-| ExoPlayer | `TMessagesProj/jni/exoplayer/` | Apache-2.0 |
-| Markwon | `markwon-*/` | Apache-2.0 |
+| BoringSSL | `lib/telegram-core/jni/boringssl/` | OpenSSL/ISC 风格，见目录内 `LICENSE` |
+| FFmpeg | `lib/telegram-core/jni/ffmpeg/` | LGPL-2.1+，若构建时启用 `--enable-gpl` 则为 GPL；见 `COPYING.*` 与 `LICENSE.md` |
+| SQLite | `lib/telegram-core/jni/sqlite/` | 公有领域 |
+| Opus | `lib/telegram-core/jni/opus/` | BSD，见 `COPYING` |
+| libwebp | `lib/telegram-core/jni/libwebp/` | BSD，见 `COPYING` |
+| mozjpeg | `lib/telegram-core/jni/mozjpeg/` | IJG/BSD 风格 |
+| rlottie | `lib/telegram-core/jni/rlottie/` | 见 `licenses/` 下各文件 |
+| WebRTC / tgcalls 相关 | `lib/telegram-core/jni/voip/`、`lib/telegram-core/jni/third_party/` | BSD 等，见各子目录 `LICENSE`/`COPYING` |
+| ExoPlayer | `lib/telegram-core/jni/exoplayer/` | Apache-2.0 |
+| Markwon | `lib/markwon-*/` | Apache-2.0 |
 | OkHttp / Retrofit / RxJava / Jackson | Gradle 依赖 | Apache-2.0 |
 
 新增依赖时必须选择与本仓库 GPL-3.0 兼容的许可证，并在本表补一行。
