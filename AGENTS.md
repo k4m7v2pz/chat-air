@@ -51,6 +51,17 @@ ChatAir 是原生 Android 客户端（ChatGPT / Gemini / Claude / DeepSeek 等�
 - 构建脚本：Gradle 7.x + AGP 7.2.2，`compileSdk 34`、`minSdk 19`、`versionName` 见 `lib/telegram-core/build.gradle`
 - 体积大头：`lib/telegram-core/`（约 380 MB，含 Telegram 骨架的 native 库与资源）；`ScreenShots/` 图文素材已在本仓库中移除，不要重新加回来
 
+## 代码地图（改代码先看这里）
+
+Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theokanning.openai.*` 这类包路径不要动，动了编译就断。命名规范只作用于"我们自己新建的"目录和脚本。
+
+- 应用入口：`lib/telegram-core/src/main/java/org/telegram/ui/LaunchActivity.java`
+- 抽屉菜单项：`.../org/telegram/ui/Adapters/DrawerLayoutAdapter.java`
+- AI 请求主链路（组装请求、流式回调、写回消息、工具块解析）：`.../org/telegram/messenger/SendMessagesHelper.java`
+- 消息渲染（气泡、思考过程、Markdown）：`.../org/telegram/messenger/MessageObject.java`
+- 本地长期记忆：`.../org/telegram/messenger/ChatAirMemory.java`（SharedPreferences `air_memory.xml`）
+- 模型接口层：`lib/openai-api/`（`com.theokanning.openai.*` 的 DTO）、`lib/openai-client/`（OkHttp/Retrofit 客户端）、`lib/openai-service/`（OpenAiService 封装）
+
 ## 工程约定
 
 - README 只写文字：功能、构建、安装、来源。不放产品截图轮播、不放商店徽章图，示例用代码块或命令行即可。
