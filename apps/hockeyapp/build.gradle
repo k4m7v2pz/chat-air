@@ -1,10 +1,8 @@
 apply plugin: 'com.android.application'
-apply plugin: 'com.huawei.agconnect'
 
 repositories {
     mavenCentral()
     google()
-    maven { url 'https://developer.huawei.com/repo/' }
 }
 
 configurations {
@@ -20,12 +18,10 @@ dependencies {
     implementation project(':TMessagesProj')
     implementation 'androidx.multidex:multidex:2.0.1'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
-    implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
+    implementation files('../../lib/telegram-core/libs/libgsaverification-client.aar')
 
-//    implementation 'com.google.firebase:firebase-messaging:22.0.0'
-    implementation 'com.huawei.hms:push:6.5.0.300'
-    implementation 'com.huawei.hms:maps:6.6.0.300'
-    implementation 'com.huawei.hms:location:6.4.0.300'
+    implementation "com.microsoft.appcenter:appcenter-distribute:3.3.1"
+    implementation "com.microsoft.appcenter:appcenter-crashes:3.3.1"
 }
 
 android {
@@ -34,7 +30,7 @@ android {
 
     defaultConfig.applicationId = APP_PACKAGE
 
-    sourceSets.main.jniLibs.srcDirs = ['../TMessagesProj/jni/']
+    sourceSets.main.jniLibs.srcDirs = ['../../lib/telegram-core/jni/']
 
     lintOptions {
         disable 'MissingTranslation'
@@ -55,14 +51,14 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            storeFile file("../../lib/telegram-core/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
         }
 
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            storeFile file("../../lib/telegram-core/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
@@ -70,48 +66,58 @@ android {
     }
 
     buildTypes {
-        debug {
-            debuggable true
-            jniDebuggable true
-            signingConfig signingConfigs.debug
-            minifyEnabled false
-            shrinkResources false
-            multiDexEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../TMessagesProj/proguard-rules.pro'
-            ndk.debugSymbolLevel = 'FULL'
-        }
-        release {
+        HA_private {
             debuggable false
             jniDebuggable false
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ".beta"
             minifyEnabled true
-            shrinkResources false
             multiDexEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../TMessagesProj/proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../../lib/telegram-core/proguard-rules.pro'
+            ndk.debugSymbolLevel = 'FULL'
+        }
+        HA_public {
+            debuggable false
+            jniDebuggable false
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ".beta"
+            minifyEnabled true
+            multiDexEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../../lib/telegram-core/proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
         }
     }
 
-    sourceSets.debug {
-        manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest.xml'
+    sourceSets.HA_private {
+        manifest.srcFile '../../lib/telegram-core/config/debug/AndroidManifest.xml'
     }
-
-    sourceSets.release {
-        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
+    sourceSets.HA_public {
+        manifest.srcFile '../../lib/telegram-core/config/debug/AndroidManifest.xml'
     }
 
     flavorDimensions "minApi"
 
     productFlavors {
-        afat {
+        bundleAfat {
             ndk {
                 abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
             }
-            sourceSets.debug {
-                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+            ext {
+                abiVersionCode = 1
             }
-            sourceSets.release {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+        }
+        bundleAfat_SDK23 {
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            }
+            minSdkVersion 23
+            ext {
+                abiVersionCode = 2
+            }
+        }
+        afat {
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
             }
             ext {
                 abiVersionCode = 9
@@ -123,7 +129,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            outputFileName = "app-huawei.apk"
+            outputFileName = "app.apk"
             output.versionCodeOverride = defaultConfig.versionCode * 10 + variant.productFlavors.get(0).abiVersionCode
         }
     }

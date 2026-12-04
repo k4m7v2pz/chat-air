@@ -24,13 +24,13 @@
 ./gradlew assembleDebug
 ```
 
-各发行渠道的壳工程在 `TMessagesProj_App*` 模块。签名配置请放本地未纳入版本控制的文件，不要提交 keystore 或 `local.properties`。
+各发行渠道的壳工程在 `apps/` 下的 afat、huawei、hockeyapp 模块。签名配置请放本地未纳入版本控制的文件，不要提交 keystore 或 `local.properties`。
 
 ## 目录
 
-- `TMessagesProj/` —— 应用主体（UI、聊天、设置）
-- `TMessagesProj_App*` —— 各渠道壳工程
-- `openai_api/`、`openai_client/`、`openai_service/` —— 模型接口层
+- `lib/telegram-core/` —— 应用主体（UI、聊天、设置）
+- `apps/afat`、`apps/huawei`、`apps/hockeyapp` —— 各渠道壳工程
+- `lib/openai-api/`、`lib/openai-client/`、`lib/openai-service/` —— 模型接口层
 - `markwon-*`、`base/` —— Markdown 渲染与公共代码
 
 ## 许可与致谢

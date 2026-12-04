@@ -6,6 +6,6 @@ obj/
 local.properties
 .cxx/
 /key.jks
-/TMessagesProj_App/afat/
-/TMessagesProj_App/github/
-/TMessagesProj_App/play/
+/apps/afat/afat/
+/apps/afat/github/
+/apps/afat/play/

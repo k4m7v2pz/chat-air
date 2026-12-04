@@ -1,13 +1,22 @@
-include ':TMessagesProj'
-include ':TMessagesProj_App'
-include ':TMessagesProj_AppHuawei'
-include ':TMessagesProj_AppHockeyApp'
-include ':openai_api'
-include ':openai_client'
-include ':openai_service'
-include ':base'
-include ':markwon-core'
-include ':markwon-ext-tables'
-include ':markwon-ext-strikethrough'
-include ':markwon-ext-tasklist'
-include ':markwon-html'
+// 模块 id 保持与上游一致，物理目录统一收进 lib/ 与 apps/，
+// 通过 projectDir 做映射，避免改动各模块内部的 project(':...') 引用。
+def layout = [
+        ':TMessagesProj'            : 'lib/telegram-core',
+        ':base'                     : 'lib/base',
+        ':openai_api'               : 'lib/openai-api',
+        ':openai_client'            : 'lib/openai-client',
+        ':openai_service'           : 'lib/openai-service',
+        ':markwon-core'             : 'lib/markwon-core',
+        ':markwon-html'             : 'lib/markwon-html',
+        ':markwon-ext-tables'       : 'lib/markwon-ext-tables',
+        ':markwon-ext-tasklist'     : 'lib/markwon-ext-tasklist',
+        ':markwon-ext-strikethrough': 'lib/markwon-ext-strikethrough',
+        ':TMessagesProj_App'        : 'apps/afat',
+        ':TMessagesProj_AppHuawei'  : 'apps/huawei',
+        ':TMessagesProj_AppHockeyApp': 'apps/hockeyapp',
+]
+
+layout.each { id, dir ->
+    include id
+    project(id).projectDir = file(dir)
+}

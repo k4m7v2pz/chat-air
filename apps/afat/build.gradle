@@ -18,7 +18,7 @@ dependencies {
     implementation project(':TMessagesProj')
     implementation 'androidx.multidex:multidex:2.0.1'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
-    implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
+    implementation files('../../lib/telegram-core/libs/libgsaverification-client.aar')
 
 }
 
@@ -28,7 +28,7 @@ android {
 
     defaultConfig.applicationId = APP_PACKAGE
 
-    sourceSets.main.jniLibs.srcDirs = ['../TMessagesProj/jni/']
+    sourceSets.main.jniLibs.srcDirs = ['../../lib/telegram-core/jni/']
 
     lintOptions {
         disable 'MissingTranslation'
@@ -61,14 +61,14 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            storeFile file("../../lib/telegram-core/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
         }
 
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            storeFile file("../../lib/telegram-core/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
@@ -84,7 +84,7 @@ android {
             minifyEnabled false
             shrinkResources false
             multiDexEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../TMessagesProj/proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../../lib/telegram-core/proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
         }
 
@@ -95,7 +95,7 @@ android {
             applicationIdSuffix ".web"
             minifyEnabled true
             multiDexEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../TMessagesProj/proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../../lib/telegram-core/proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
         }
 
@@ -106,21 +106,21 @@ android {
             minifyEnabled true
             shrinkResources false
             multiDexEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../TMessagesProj/proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), '../../lib/telegram-core/proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
         }
     }
 
     sourceSets.debug {
-        manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest.xml'
+        manifest.srcFile '../../lib/telegram-core/config/debug/AndroidManifest.xml'
     }
 
     sourceSets.standalone {
-        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
+        manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest.xml'
     }
 
     sourceSets.release {
-        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
+        manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest.xml'
     }
 
     flavorDimensions "minApi"
@@ -139,13 +139,13 @@ android {
                 abiFilters "arm64-v8a"
             }
             sourceSets.debug {
-                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/debug/AndroidManifest_SDK23.xml'
             }
             sourceSets.release {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_SDK23.xml'
             }
             sourceSets.standalone {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_standalone.xml'
             }
             minSdkVersion 23
             ext {
@@ -157,13 +157,13 @@ android {
                 abiFilters "arm64-v8a"
             }
             sourceSets.debug {
-                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/debug/AndroidManifest_SDK23.xml'
             }
             sourceSets.release {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_SDK23.xml'
             }
             sourceSets.standalone {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_standalone.xml'
             }
             ext {
                 abiVersionCode = 9
@@ -174,13 +174,13 @@ android {
                 abiFilters "arm64-v8a"
             }
             sourceSets.debug {
-                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/debug/AndroidManifest_SDK23.xml'
             }
             sourceSets.release {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_SDK23.xml'
             }
             sourceSets.standalone {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_standalone.xml'
             }
             ext {
                 abiVersionCode = 9
@@ -191,13 +191,13 @@ android {
                 abiFilters "arm64-v8a"
             }
             sourceSets.debug {
-                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/debug/AndroidManifest_SDK23.xml'
             }
             sourceSets.release {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_SDK23.xml'
             }
             sourceSets.standalone {
-                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
+                manifest.srcFile '../../lib/telegram-core/config/release/AndroidManifest_standalone.xml'
             }
             ext {
                 abiVersionCode = 9

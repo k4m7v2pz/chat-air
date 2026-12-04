@@ -42,12 +42,12 @@ git fetch upstream
 
 ChatAir 是原生 Android 客户端（ChatGPT / Gemini / Claude / DeepSeek 等），基于 Telegram 的 `TMessagesProj` 骨架改造。
 
-- 主模块：`TMessagesProj/`（应用主体与 UI）
-- 各渠道壳工程：`TMessagesProj_App/`、`TMessagesProj_AppHuawei/`、`TMessagesProj_AppHockeyApp/`
-- API 层：`openai_api/`、`openai_client/`、`openai_service/`
-- Markdown 渲染：`markwon-*`、`base/`
-- 构建脚本：Gradle 7.x + AGP 7.2.2，`compileSdk 34`、`minSdk 19`、`versionName` 见 `TMessagesProj/build.gradle`
-- 体积大头：`TMessagesProj/`（约 380 MB，含 Telegram 骨架的 native 库与资源）；`ScreenShots/` 图文素材已在本仓库中移除，不要重新加回来
+- 主模块：`lib/telegram-core/`（应用主体与 UI，Gradle 模块 id 仍为 `:TMessagesProj`）
+- 各渠道壳工程：`apps/afat/`、`apps/huawei/`、`apps/hockeyapp/`（模块 id 仍为 `:TMessagesProj_App***`）
+- API 层：`lib/openai-api/`、`lib/openai-client/`、`lib/openai-service/`
+- Markdown 渲染：`lib/markwon-*`、`lib/base/`
+- 构建脚本：Gradle 7.x + AGP 7.2.2，`compileSdk 34`、`minSdk 19`、`versionName` 见 `lib/telegram-core/build.gradle`
+- 体积大头：`lib/telegram-core/`（约 380 MB，含 Telegram 骨架的 native 库与资源）；`ScreenShots/` 图文素材已在本仓库中移除，不要重新加回来
 
 ## 工程约定
 

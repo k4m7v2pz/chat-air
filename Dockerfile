@@ -27,9 +27,9 @@ RUN cp $ANDROID_HOME/build-tools/30.0.3/lib/dx.jar $ANDROID_HOME/build-tools/33.
 ENV PATH ${ANDROID_NDK_HOME}:$PATH
 ENV PATH ${ANDROID_NDK_HOME}/prebuilt/linux-x86_64/bin/:$PATH
 
-CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
-    mkdir -p /home/gradle/TMessagesProj/build/outputs/bundle && \
-    mkdir -p /home/source/TMessagesProj/build/outputs/native-debug-symbols && \
+CMD mkdir -p /home/source/lib/telegram-core/build/outputs/apk && \
+    mkdir -p /home/gradle/lib/telegram-core/build/outputs/bundle && \
+    mkdir -p /home/source/lib/telegram-core/build/outputs/native-debug-symbols && \
     cp -R /home/source/. /home/gradle && \
     cd /home/gradle && \
     gradle :TMessagesProj_App:bundleBundleAfat_SDK23Release && \
@@ -37,7 +37,7 @@ CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
     gradle :TMessagesProj_App:assembleAfatStandalone && \
     gradle :TMessagesProj_App:assembleAfatRelease && \
     gradle :TMessagesProj_AppHuawei:assembleAfatRelease && \
-    cp -R /home/gradle/TMessagesProj_App/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
-    cp -R /home/gradle/TMessagesProj_AppHuawei/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
-    cp -R /home/gradle/TMessagesProj_App/build/outputs/bundle/. /home/source/TMessagesProj/build/outputs/bundle && \
-    cp -R /home/gradle/TMessagesProj_App/build/outputs/native-debug-symbols/. /home/source/TMessagesProj/build/outputs/native-debug-symbols
+    cp -R /home/gradle/apps/afat/build/outputs/apk/. /home/source/lib/telegram-core/build/outputs/apk && \
+    cp -R /home/gradle/apps/huawei/build/outputs/apk/. /home/source/lib/telegram-core/build/outputs/apk && \
+    cp -R /home/gradle/apps/afat/build/outputs/bundle/. /home/source/lib/telegram-core/build/outputs/bundle && \
+    cp -R /home/gradle/apps/afat/build/outputs/native-debug-symbols/. /home/source/lib/telegram-core/build/outputs/native-debug-symbols
