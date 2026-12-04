@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.8"
+# dependencies = []
+# ///
 import sys
 from zipfile import ZipFile
 
