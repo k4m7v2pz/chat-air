@@ -63,6 +63,22 @@ Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theok
 - **自有代码统一放 `org.telegram.chatair` 包**：目前只有 `ChatAirMemory`，以后新增的工具协议、提示词模板等也放这里，与上游 `org.telegram.*` 代码分开，方便溯源和同步上游
 - 模型接口层：`lib/openai-api/`（`com.theokanning.openai.*` 的 DTO）、`lib/openai-client/`（OkHttp/Retrofit 客户端）、`lib/openai-service/`（OpenAiService 封装）
 
+## Python 工具链（强制）
+
+跑任何 Python 一律走 `uv`，不要直接调 `python3` / `python` / `pip`。本机 `python3` 指向的是运行时自带的沙箱解释器（`.../sandbox_runtime/.../bin/python3`），版本和依赖都不可控，别用它。
+
+- 跑脚本：`uv run scripts/apk-diff.py <a.apk> <b.apk>`
+- 指定解释器版本：`uv run --python 3.12 scripts/xxx.py`
+- 单文件脚本要在文件头写 PEP 723 内联元数据声明依赖，`uv run` 会自动准备环境，不要手工装包：
+  ```python
+  # /// script
+  # requires-python = ">=3.10"
+  # dependencies = ["requests"]
+  # ///
+  ```
+- 需要项目级依赖时用 `uv add <pkg>` 并提交 `pyproject.toml` 与 `uv.lock`；不要往系统环境 `pip install`。
+- `uv` 不可用或下载失败时，先报告，不要退回系统 Python 蒙混过关。
+
 ## 工程约定
 
 - README 只写文字：功能、构建、安装、来源。不放产品截图轮播、不放商店徽章图，示例用代码块或命令行即可。
