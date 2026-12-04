@@ -48,7 +48,8 @@ ChatAir 是原生 Android 客户端（ChatGPT / Gemini / Claude / DeepSeek 等�
 - 各渠道壳工程：`apps/afat/`、`apps/huawei/`、`apps/hockeyapp/`（模块 id 仍为 `:TMessagesProj_App***`）
 - API 层：`lib/openai-api/`、`lib/openai-client/`、`lib/openai-service/`
 - Markdown 渲染：`lib/markwon-*`、`lib/base/`
-- 界面语言只有两套：`res/values/`（英文兜底）与 `res/values-zh/`（简体中文）。新增字符串必须同时加到这两处；默认语言固定为简体中文（`LocaleController` 里不跟随系统语言），不要恢复其他语种目录。
+- 界面语言只有两套：`res/values-zh/`（简体中文，**主维护**）与 `res/values/`（英文，**冻结**，只作缺失文案兜底，不追求措辞质量、不回头修老文案）。默认语言固定简体中文（`LocaleController` 不跟随系统语言），不要恢复其他语种目录。
+- 新增字符串：先写准中文；`values/` 里补一条英文占位（可以直译或与中文同形），保证不漏 key 即可。中文文案改动不需要同步润色英文。
 - 模拟器：`scripts/emu-start.sh` 经 launchd（`local.chat-air.emu`）后台启动 echo-test，不要再用 Terminal.app 手动拉起
 - 工具脚本：`scripts/apk-diff.py`（比对两个 APK）、`scripts/apk-from-bundle.py`（从 AAB 还原 APK）、`scripts/emu-start.sh`（启动模拟器）；仓库根只放构建脚本与文档
 - 构建脚本：Gradle 7.x + AGP 7.2.2，`compileSdk 34`、`minSdk 19`、`versionName` 见 `lib/telegram-core/build.gradle`
