@@ -1,5 +1,7 @@
 # AGENTS.md
 
+> **红线**：本仓库所有 Python 操作走 `uv`（`uv run` / `uv add` / `uv sync`），禁止 `python3`、`pip`。理由与写法见下方「Python 工具链」。
+
 本文件给在本仓库里工作的 agent 看：说清这个仓库从哪来、边界在哪、改动怎么记。
 
 ## 来源与基线（必读）
