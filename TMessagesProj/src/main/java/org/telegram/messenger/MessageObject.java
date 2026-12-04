@@ -5454,6 +5454,14 @@ public class MessageObject {
             messageText = tempMessage;
         }
 
+        if (BuildVars.IS_CHAT_AIR && messageOwner.chat_air) {
+            // 首包还没到（流式占位消息），别让气泡显示 Telegram 默认的 "Empty"
+            String plainText = messageText == null ? "" : messageText.toString().trim();
+            if (plainText.isEmpty() || plainText.equals("Empty")) {
+                messageText = LocaleController.getString("ChatAirThinking", R.string.ChatAirThinking);
+            }
+        }
+
         StaticLayout textLayout;
 
         TextPaint paint;

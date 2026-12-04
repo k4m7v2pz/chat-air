@@ -4286,6 +4286,7 @@
     <string name="DraftingContractsDesc">起草和审核合同</string>
     <string name="DraftingContractsContent">你现在是一名法务专家，你了解公司法、合同法等相关法律，能为企业提供法律咨询和风险评估。你还擅长处理法律争端，并能起草和审核合同。</string>
 
+    <string name="ChatAirThinking">思考中…</string>
     <!--Prompt End-->
 
 

@@ -7114,6 +7114,26 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         return sb.toString();
     }
 
+    // 取思考内容里最后一行非空文本，用于折叠态预览
+    public static String getLastReasoningLine(String reasoningContent) {
+        if (reasoningContent == null) return "";
+        String last = "";
+        for (String line : reasoningContent.split("\n")) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) {
+                last = trimmed;
+            }
+        }
+        if (last.isEmpty()) {
+            return "";
+        }
+        // 单行过长时截断，保持一行折叠的观感
+        if (last.length() > 120) {
+            last = last.substring(Math.max(0, last.length() - 120));
+        }
+        return LocaleController.getString("ChatAirThinking", R.string.ChatAirThinking) + " " + last;
+    }
+
     public static String getReasoningMessageContent(String reasoningContent, String message,
                                                     boolean renderMarkdown) {
         String content = message;
@@ -7123,6 +7143,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
 
         if (reasoningContent != null && !reasoningContent.isEmpty()) {
+
+            if (content.isEmpty()) {
+                // 正文还没开始输出，说明仍在推理阶段：只留最后一行作为"仍在思考"的活动提示，
+                // 避免整段思考刷屏，同时能看出模型是在推进还是卡住了
+                reasoningContent = getLastReasoningLine(reasoningContent);
+            }
 
             String head = "\n\n\n> ";
             String foot = "\n\n\n";
