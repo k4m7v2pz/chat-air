@@ -8,6 +8,7 @@
 
 package org.telegram.messenger;
 
+import org.telegram.chatair.ChatAirMemory;
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
 import android.content.Context;

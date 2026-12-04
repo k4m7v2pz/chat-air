@@ -59,7 +59,8 @@ Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theok
 - 抽屉菜单项：`.../org/telegram/ui/Adapters/DrawerLayoutAdapter.java`
 - AI 请求主链路（组装请求、流式回调、写回消息、工具块解析）：`.../org/telegram/messenger/SendMessagesHelper.java`
 - 消息渲染（气泡、思考过程、Markdown）：`.../org/telegram/messenger/MessageObject.java`
-- 本地长期记忆：`.../org/telegram/messenger/ChatAirMemory.java`（SharedPreferences `air_memory.xml`）
+- 本地长期记忆：`lib/telegram-core/src/main/java/org/telegram/chatair/ChatAirMemory.java`（SharedPreferences `air_memory.xml`）
+- **自有代码统一放 `org.telegram.chatair` 包**：目前只有 `ChatAirMemory`，以后新增的工具协议、提示词模板等也放这里，与上游 `org.telegram.*` 代码分开，方便溯源和同步上游
 - 模型接口层：`lib/openai-api/`（`com.theokanning.openai.*` 的 DTO）、`lib/openai-client/`（OkHttp/Retrofit 客户端）、`lib/openai-service/`（OpenAiService 封装）
 
 ## 工程约定

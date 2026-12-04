@@ -8,6 +8,7 @@
 
 package org.telegram.messenger;
 
+import org.telegram.chatair.ChatAirMemory;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;

@@ -1,10 +1,11 @@
-package org.telegram.messenger;
+package org.telegram.chatair;
 
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.telegram.messenger.ApplicationLoader;
 
 import java.util.ArrayList;
 import java.util.List;
