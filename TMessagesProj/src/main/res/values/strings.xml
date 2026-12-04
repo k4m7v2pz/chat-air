@@ -3692,6 +3692,11 @@
     <string name="DraftingContractsContent">You are now a legal expert. You understand company law, contract law and other related laws, and can provide legal consultation and risk assessment for enterprises. You\'re also good at handling legal disputes and can draft and review contracts.</string>
 
     <string name="ChatAirThinking">Thinking…</string>
+    <string name="MemoryTitle">Memory</string>
+    <string name="MemoryEmpty">No memories yet. Ask the assistant to remember something.</string>
+    <string name="MemoryAdd">Add</string>
+    <string name="MemoryAddHint">Something to remember</string>
+    <string name="MemoryClear">Clear all</string>
     <!--Prompt End-->
 
     <string name="VideoCall">Video Call</string>

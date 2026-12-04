@@ -6736,18 +6736,21 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
         ChatCompletionRequest chatCompletionRequest;
 
+        // 把本地记忆与工具说明拼进 system prompt
+        String effectivePrompt = ChatAirMemory.augmentPrompt(prompt);
+
         // todo 旧协议兼容
         // 发送请求格式切换，多模态请求，以及旧模态请求（只能发送文本）
 //                if (isMultiCompletionRequest(aiModelReal, isOpenAIVision)) {
         if (UserConfig.isMultiCompletionRequest(currentAccount, user.id)) {
-            List<ChatMultiMessage> chatMessageList = getChatMultiCompletionRequest(prompt, msgObj);
+            List<ChatMultiMessage> chatMessageList = getChatMultiCompletionRequest(effectivePrompt, msgObj);
 
             chatCompletionRequest = ChatCompletionRequest.builder()
                     .model(aiModelReal)
                     .build().setMessages(chatMessageList);
 
         } else {
-            List<ChatMessage> chatMessageList = getChatCompletionRequest(prompt, msgObj);
+            List<ChatMessage> chatMessageList = getChatCompletionRequest(effectivePrompt, msgObj);
 
             chatCompletionRequest = ChatCompletionRequest.builder()
                     .model(aiModelReal)
@@ -6802,6 +6805,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                             || "length".equals(completionChoice.getFinishReason())
 //                                || completionChoice.getMessage().getContent() == null
                     ) {
+                        // 流结束时执行一次记忆工具调用（正文里的 tool 块在渲染层会被剥掉）
+                        TLRPC.Message lastMessage = streamMessages.get(streamId);
+                        if (lastMessage != null && lastMessage.message != null
+                                && lastMessage.message.contains("```tool")) {
+                            ChatAirMemory.executeToolBlockIfAny(lastMessage.message);
+                        }
                         //发送结束空内容
                         streamMessages.clear();
                         return;

@@ -353,6 +353,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
         //设置界面
         if (BuildVars.IS_CHAT_AIR) {
             items.add(new Item(34, LocaleController.getString("Prompts", R.string.Prompts), promptIcon));
+            items.add(new Item(35, LocaleController.getString("MemoryTitle", R.string.MemoryTitle), promptIcon));
             items.add(new Item(33, LocaleController.getString("ApiServerSetting", R.string.ApiServerSetting), apiServerIcon));
             items.add(new Item(32, LocaleController.getString("GlobalAiParametersHeader", R.string.GlobalAiParametersHeader), aiIcon));
             items.add(new Item(30, LocaleController.getString("ChatSettings", R.string.ChatSettings), chatSettingsIcon));

@@ -96,6 +96,7 @@ import org.telegram.messenger.LocationController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.ChatAirMemory;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
@@ -657,6 +658,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     presentFragment(new PromptListActivity());
                     drawerLayoutContainer.closeDrawer(false);
 
+                } else if (id == 35) {
+                    //点击进入记忆管理
+                    showMemoryDialog();
+                    drawerLayoutContainer.closeDrawer(false);
                 }
                 AndroidUtilities.logEvent("drawerLayout", String.valueOf(id));
             }
@@ -1150,6 +1155,50 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             return new LoginActivity();
         }
         return new IntroActivity();
+    }
+
+    private void showMemoryDialog() {
+        final ArrayList<ChatAirMemory.Item> items = new ArrayList<>(ChatAirMemory.list());
+        AlertDialog.Builder builder = new AlertDialog.Builder(LaunchActivity.this);
+        builder.setTitle(LocaleController.getString("MemoryTitle", R.string.MemoryTitle));
+        if (items.isEmpty()) {
+            builder.setMessage(LocaleController.getString("MemoryEmpty", R.string.MemoryEmpty));
+        } else {
+            CharSequence[] labels = new CharSequence[items.size()];
+            for (int i = 0; i < items.size(); i++) {
+                labels[i] = items.get(i).text;
+            }
+            builder.setItems(labels, (dialog, which) -> {
+                if (which >= 0 && which < items.size()) {
+                    ChatAirMemory.deleteById(items.get(which).id);
+                    showMemoryDialog();
+                }
+            });
+        }
+        builder.setPositiveButton(LocaleController.getString("MemoryAdd", R.string.MemoryAdd), (dialog, which) -> showMemoryAddDialog());
+        builder.setNeutralButton(LocaleController.getString("MemoryClear", R.string.MemoryClear), (dialog, which) -> ChatAirMemory.clear());
+        builder.setNegativeButton(LocaleController.getString("OK", R.string.OK), null);
+        builder.show();
+    }
+
+    private void showMemoryAddDialog() {
+        if (LaunchActivity.this == null) {
+            return;
+        }
+        final android.widget.EditText editText = new android.widget.EditText(LaunchActivity.this);
+        editText.setHint(LocaleController.getString("MemoryAddHint", R.string.MemoryAddHint));
+        editText.setTextSize(16);
+        int pad = AndroidUtilities.dp(12);
+        editText.setPadding(pad, pad, pad, pad);
+        AlertDialog.Builder builder = new AlertDialog.Builder(LaunchActivity.this);
+        builder.setTitle(LocaleController.getString("MemoryAdd", R.string.MemoryAdd));
+        builder.setView(editText);
+        builder.setPositiveButton(LocaleController.getString("OK", R.string.OK), (dialog, which) -> {
+            ChatAirMemory.add(editText.getText().toString());
+            showMemoryDialog();
+        });
+        builder.setNegativeButton(LocaleController.getString("Cancel", R.string.Cancel), null);
+        builder.show();
     }
 
     public void showSelectStatusDialog() {

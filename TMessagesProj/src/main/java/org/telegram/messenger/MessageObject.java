@@ -5447,11 +5447,15 @@ public class MessageObject {
 
             processMessage(true);
 
-            messageText = replaceMarkdown(tempMessage, this.messageOwner);
+            messageText = replaceMarkdown(ChatAirMemory.stripToolBlockForDisplay(tempMessage), this.messageOwner);
         } else if (messageOwner.reasoningMessage != null && !(messageOwner.reasoningMessage.isEmpty())) {
             // 处理思考
             processMessage(false);
             messageText = tempMessage;
+        }
+
+        if (BuildVars.IS_CHAT_AIR) {
+            messageText = ChatAirMemory.stripToolBlockForDisplay(messageText == null ? "" : messageText.toString());
         }
 
         if (BuildVars.IS_CHAT_AIR && messageOwner.chat_air) {

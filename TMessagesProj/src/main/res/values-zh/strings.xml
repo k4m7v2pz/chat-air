@@ -4287,6 +4287,11 @@
     <string name="DraftingContractsContent">你现在是一名法务专家，你了解公司法、合同法等相关法律，能为企业提供法律咨询和风险评估。你还擅长处理法律争端，并能起草和审核合同。</string>
 
     <string name="ChatAirThinking">思考中…</string>
+    <string name="MemoryTitle">记忆</string>
+    <string name="MemoryEmpty">还没有记忆。直接跟模型说“记住……”即可。</string>
+    <string name="MemoryAdd">添加</string>
+    <string name="MemoryAddHint">要记住的内容</string>
+    <string name="MemoryClear">清空</string>
     <!--Prompt End-->
 
 
