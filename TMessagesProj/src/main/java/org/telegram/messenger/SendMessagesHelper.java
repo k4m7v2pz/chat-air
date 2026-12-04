@@ -6822,11 +6822,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         String reasoningContent = completionChoice.getMessage().getReasoningContent();
                         String content = completionChoice.getMessage().getContent();
 
-                        if (reasoningContent != null) {
-                            message.reasoningMessage = reasoningContent;
-                            message.message = generateRandomMessage();
-                        } else if (content != null){
+                        if (content != null && !content.isEmpty()) {
                             message.message = content;
+                        }
+                        if (reasoningContent != null && !reasoningContent.isEmpty()) {
+                            message.reasoningMessage = reasoningContent;
                         }
 
                         if (message.message == null) {
@@ -6873,28 +6873,19 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                         TLRPC.Message message = new TLRPC.TL_message();
 
-                        if (reasoningContent != null && tempMessage.reasoningMessage != null) {
-                            message.reasoningMessage = tempMessage.reasoningMessage + reasoningContent;
-                        } else if (content != null && tempMessage.message != null){
-                            message.message = tempMessage.message + content;
+                        String baseContent = tempMessage.message == null ? "" : tempMessage.message;
+                        if (content != null && !content.isEmpty()) {
+                            message.message = baseContent + content;
                         } else {
-                            String processContent = "";
-                            // 处理content或者tempMessage.message为空的情况
-                            if (content != null) {
-                                processContent += content;
-                            }
-                            if (tempMessage.message != null) {
-                                processContent += tempMessage.message;
-                            }
-                            message.message = processContent;
+                            message.message = baseContent;
+                        }
+                        if (reasoningContent != null && !reasoningContent.isEmpty()) {
+                            String baseReasoning = tempMessage.reasoningMessage == null ? "" : tempMessage.reasoningMessage;
+                            message.reasoningMessage = baseReasoning + reasoningContent;
                         }
 
                         if (message.message == null || message.message.isEmpty()) {
-                            if (message.reasoningMessage != null) {
-                                message.message = generateRandomMessage();
-                            } else {
-                                message.message = "";
-                            }
+                            message.message = "";
                         }
 
                         message.id = tempMessage.id;
