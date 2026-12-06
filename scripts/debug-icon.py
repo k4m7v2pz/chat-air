@@ -6,6 +6,7 @@
 
 用法：uv run scripts/debug-icon.py
 源图取 lib/telegram-core/src/main/res/mipmap-*/，产物写 apps/afat/src/debug/res/mipmap-*/。
+横幅两端故意画出画布，被边界/圆形遮罩裁掉后得到梯形。
 """
 import math, os
 from PIL import Image, ImageDraw, ImageFont
@@ -26,7 +27,7 @@ def font(size):
                 pass
     return ImageFont.load_default()
 
-def corner_ribbon(img, r_frac, label="DEBUG", d_frac=0.62, t_frac=0.46, fs_frac=0.26):
+def corner_ribbon(img, r_frac, label="DEBUG", d_frac=0.70, t_frac=0.46, fs_frac=0.26):
     S = img.size[0]
     R = S * r_frac
     d = R * d_frac
@@ -34,8 +35,7 @@ def corner_ribbon(img, r_frac, label="DEBUG", d_frac=0.62, t_frac=0.46, fs_frac=
     cx = cy = S / 2.0
     ux = uy = 1 / math.sqrt(2)
     nx, ny = 1 / math.sqrt(2), -1 / math.sqrt(2)
-    chord = 2 * math.sqrt(max(R * R - d * d, 1))
-    L = chord * 1.02
+    L = S * 1.7   # 故意超出画布，被边界裁掉后形成梯形
     px, py = cx + nx * d, cy + ny * d
     pts = [(px - nx * t / 2 - ux * L / 2, py - ny * t / 2 - uy * L / 2),
            (px - nx * t / 2 + ux * L / 2, py - ny * t / 2 + uy * L / 2),

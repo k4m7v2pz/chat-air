@@ -382,6 +382,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             frameLayout.post(() -> {
                 DebugRibbonView ribbon = new DebugRibbonView(this);
                 FrameLayout.LayoutParams ribbonParams = new FrameLayout.LayoutParams(AndroidUtilities.dp(150), AndroidUtilities.dp(150), Gravity.TOP | Gravity.END);
+                ribbonParams.topMargin = AndroidUtilities.statusBarHeight;
                 frameLayout.addView(ribbon, ribbonParams);
             });
         }
