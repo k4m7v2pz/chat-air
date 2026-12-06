@@ -208,6 +208,22 @@ public class OpenAiService {
         checkLLMServer(url, LLMType.bailian);
     }
 
+    public void switchAtomgit(String token, String url) {
+
+        checkLLMToken(token, LLMType.atomgit);
+        checkLLMServer(url, LLMType.atomgit);
+    }
+
+    public void changeMatchTokenAtomgit(String token, String url) {
+
+        checkMatchToken(token, url, LLMType.atomgit);
+    }
+
+    public void changeMatchServerAtomgit(String url, String token) {
+
+        checkMatchToken(token, url, LLMType.atomgit);
+    }
+
     public void changeMatchTokenBailian(String token, String url) {
 
         checkMatchToken(token, url, LLMType.bailian);
@@ -1500,6 +1516,10 @@ public class OpenAiService {
             case bailian:
                 tempHashMap = processOpenAIPrefixUrl(url);
                 break;
+            case atomgit:
+                // AtomGit 的 OpenAI 兼容路径是 /api/v5/，没有 /v1 这一层，原样当基址用
+                tempHashMap = processAtomgitPrefixUrl(url);
+                break;
             case google:
                 break;
             case anthropic:
@@ -1528,6 +1548,28 @@ public class OpenAiService {
 
         return tempUrl;
 
+    }
+
+    private HashMap<String, String> processAtomgitPrefixUrl(String url) {
+        String tempUrl = url == null ? "" : url.trim();
+        while (tempUrl.endsWith("/")) {
+            tempUrl = tempUrl.substring(0, tempUrl.length() - 1);
+        }
+        if (tempUrl.endsWith("/chat/completions")) {
+            tempUrl = tempUrl.substring(0, tempUrl.length() - "/chat/completions".length());
+        } else if (tempUrl.endsWith("chat/completions")) {
+            tempUrl = tempUrl.substring(0, tempUrl.length() - "chat/completions".length());
+        }
+        while (tempUrl.endsWith("/")) {
+            tempUrl = tempUrl.substring(0, tempUrl.length() - 1);
+        }
+        if (TextUtils.isEmpty(tempUrl)) {
+            return null;
+        }
+        HashMap<String, String> map = new HashMap<>();
+        map.put(TEMP_URL, tempUrl + "/");
+        map.put(TEMP_PREFIX_URL, "");
+        return map;
     }
 
     private HashMap<String, String> processOpenAIPrefixUrl(String url) {

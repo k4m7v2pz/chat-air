@@ -3566,6 +3566,12 @@
     <string name="ApiGroupClaude">Claude</string>
     <string name="ApiGroupDeepSeek">DeepSeek</string>
     <string name="ApiGroupQwen">Qwen</string>
+    <string name="ApiGroupAtomgit">AtomGit AI</string>
+    <string name="ChangeAtomgitApiKey">AtomGit AI key</string>
+    <string name="FindAtomgitKeyUrl">https://atomgit.com/dashboard/resource-usage?tab=token</string>
+    <string name="AtomgitKeyWarning">Heads-up: this key is a full-scope AtomGit token. It can create repos and change hosting settings, not just call models. Keep it on this phone only.\n\nQuota is metered in tokens per month and applies only to the chat/completions path; failed calls are billed too.\n\nThe model base URL must be api.gitcode.com — api.atomgit.com returns 200 with an empty body for the AI route.</string>
+    <string name="ChangeAtomgitApiServerTips">OpenAI-compatible. The base URL stays at .../api/v5/ — no /v1 needed. Use Verify to send one test request; an occasional 504 is platform queueing, just retry.</string>
+    <string name="AtomgitServerPlaceholder">Wrong address, it should look like https://api.gitcode.com/api/v5/</string>
     <string name="ApiGroupBailian">Bailian (Aliyun)</string>
     <string name="BailianUsePublicServer">Public domain (no workspace domain set)</string>
     <string name="AiModelListRow">Models</string>

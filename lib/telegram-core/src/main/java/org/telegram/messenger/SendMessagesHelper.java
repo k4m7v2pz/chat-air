@@ -882,6 +882,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         = UserConfig.getInstance(currentAccount).isDefaultQwen();
                 boolean isBailian
                         = UserConfig.getInstance(currentAccount).isDefaultBailian();
+                boolean isAtomgit
+                        = UserConfig.getInstance(currentAccount).isDefaultAtomgit();
 
                 String token;
                 String apiServer;
@@ -908,6 +910,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     token = UserConfig.getInstance(currentAccount).apiKeyBailian;
                     apiServer = UserConfig.getInstance(currentAccount).getApiServerBailian();
                     llmType = LLMType.bailian;
+                } else if(isAtomgit) {
+                    token = UserConfig.getInstance(currentAccount).apiKeyAtomgit;
+                    apiServer = UserConfig.getInstance(currentAccount).getApiServerAtomgit();
+                    llmType = LLMType.atomgit;
                 } else {
                     token = UserConfig.getInstance(currentAccount).apiKey;
                     apiServer = UserConfig.getInstance(currentAccount).apiServer;
@@ -5984,6 +5990,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             boolean isDeepseek;
             boolean isQwen;
             boolean isBailian;
+            boolean isAtomgit;
 
             if ((user.flags2 & MessagesController.UPDATE_MASK_CHAT_AIR_PROMPT) != 0
                     && !TextUtils.isEmpty(user.prompt)) {
@@ -6012,6 +6019,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             isDeepseek = UserConfig.getInstance(currentAccount).isJudgeByModelDeepseek(aiModel);
             isQwen = UserConfig.getInstance(currentAccount).isJudgeByModelQwen(aiModel);
             isBailian = UserConfig.getInstance(currentAccount).isJudgeByModelBailian(aiModel);
+            isAtomgit = UserConfig.getInstance(currentAccount).isJudgeByModelAtomgit(aiModel);
 
             if ((user.flags2 & MessagesController.UPDATE_MASK_CHAT_AIR_AI_TEMPERATURE) != 0
                     && user.flags2 != -1) {
@@ -6040,6 +6048,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         msgObj, newMsgObj);
             } else if (isBailian) {
                 sendMessageBailian(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
+                        msgObj, newMsgObj);
+            } else if (isAtomgit) {
+                sendMessageAtomgit(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
                         msgObj, newMsgObj);
             } else if (isDeepseek) {
                 sendMessageDeepseek(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
@@ -6767,6 +6778,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 msgObj, newMsgObj, LLMType.bailian);
     }
 
+    private void sendMessageAtomgit(String aiModelReal, final String prompt, Double temperature,
+                                   int tokenLimit, int aiModel, TLRPC.User user,
+                                   final MessageObject msgObj, TLRPC.Message newMsgObj) {
+        statisticsModel("sendMessageAtomgit", aiModelReal, aiModel);
+        sendMessageCommon(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
+                msgObj, newMsgObj, LLMType.atomgit);
+    }
+
     private void sendMessageQwen(String aiModelReal, final String prompt, Double temperature,
                                    int tokenLimit, int aiModel, TLRPC.User user,
                                    final MessageObject msgObj, TLRPC.Message newMsgObj) {
@@ -6802,6 +6821,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             case bailian:
                 openAiService.switchBailian(UserConfig.getInstance(currentAccount).apiKeyBailian,
                         UserConfig.getInstance(currentAccount).getApiServerBailian());
+                break;
+            case atomgit:
+                openAiService.switchAtomgit(UserConfig.getInstance(currentAccount).apiKeyAtomgit,
+                        UserConfig.getInstance(currentAccount).getApiServerAtomgit());
                 break;
         }
 

@@ -68,6 +68,7 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
     private int deepseekModelsRow;
     private int qwenModelsRow;
     private int bailianModelsRow;
+    private int atomgitModelsRow;
 
     private int bailianHeaderRow;
     private int apiKeyBailianRow;
@@ -78,6 +79,11 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
     private int apiKeyQwenRow;
     private int apiServerQwenRow;
     private int qwenSectionRow;
+
+    private int atomgitHeaderRow;
+    private int apiKeyAtomgitRow;
+    private int apiServerAtomgitRow;
+    private int atomgitSectionRow;
 
     private int rowCount = 0;
 
@@ -140,6 +146,12 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         apiKeyBailianRow = rowCount++;
         bailianModelsRow = rowCount++;
         bailianSectionRow = rowCount++;
+
+        atomgitHeaderRow = rowCount++;
+        apiServerAtomgitRow = rowCount++;
+        apiKeyAtomgitRow = rowCount++;
+        atomgitModelsRow = rowCount++;
+        atomgitSectionRow = rowCount++;
         return super.onFragmentCreate();
     }
 
@@ -224,6 +236,17 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
             } else if (position == apiServerBailianRow){
                 presentFragment(new ChangeBailianApiServerActivity(getResourceProvider()));
                 AndroidUtilities.logEvent("ChangeBailianApiServer", "");
+            } else if (position == apiKeyAtomgitRow) {
+                presentFragment(new ChangeAtomgitApiKeyActivity(getResourceProvider()));
+                AndroidUtilities.logEvent("ChangeAtomgitApiKey", "");
+            } else if (position == apiServerAtomgitRow){
+                presentFragment(new ChangeAtomgitApiServerActivity(getResourceProvider()));
+                AndroidUtilities.logEvent("ChangeAtomgitApiServer", "");
+            } else if (position == atomgitModelsRow) {
+                presentFragment(new AiModelListActivity("Atomgit",
+                        UserConfig.getInstance(currentAccount).apiKeyAtomgit,
+                        UserConfig.getInstance(currentAccount).getApiServerAtomgit(),
+                        AiModelFetcher.PROTOCOL_OPENAI));
             } else if (position == openAiModelsRow) {
                 presentFragment(new AiModelListActivity("OpenAi",
                         UserConfig.getInstance(currentAccount).apiKey,
@@ -330,6 +353,8 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         headerCell.setText(LocaleController.getString("ApiGroupQwen", R.string.ApiGroupQwen));
                     } else if (position == bailianHeaderRow) {
                         headerCell.setText(LocaleController.getString("ApiGroupBailian", R.string.ApiGroupBailian));
+                    } else if (position == atomgitHeaderRow) {
+                        headerCell.setText(LocaleController.getString("ApiGroupAtomgit", R.string.ApiGroupAtomgit));
                     }
                     break;
                 }
@@ -391,6 +416,12 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyQwen, false);
                     } else if (position == apiKeyDeepseekRow) {
                         bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyDeepseek, false);
+                    } else if (position == apiServerAtomgitRow) {
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).getApiServerAtomgit(), true);
+                    } else if (position == apiKeyAtomgitRow) {
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyAtomgit, false);
+                    } else if (position == atomgitModelsRow) {
+                        bindModelsCell(settingsCell, "Atomgit");
                     }
                     break;
                 }
@@ -450,7 +481,8 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         public int getItemViewType(int position) {
             if (position == openAiHeaderRow || position == googleHeaderRow
                     || position == claudeHeaderRow || position == deepseekHeaderRow
-                    || position == qwenHeaderRow || position == bailianHeaderRow) {
+                    || position == qwenHeaderRow || position == bailianHeaderRow
+                    || position == atomgitHeaderRow) {
                 return VIEW_TYPE_HEADER;
             } else if (position == apiKeyRow || position == apiServerRow
                     || position == apiKeyGoogleRow || position == apiServerGoogleRow
@@ -461,11 +493,14 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                     || position == openAiModelsRow || position == googleModelsRow
                     || position == claudeModelsRow || position == deepseekModelsRow
                     || position == deepseekEffortRow
-                    || position == qwenModelsRow || position == bailianModelsRow) {
+                    || position == qwenModelsRow || position == bailianModelsRow
+                    || position == apiKeyAtomgitRow || position == apiServerAtomgitRow
+                    || position == atomgitModelsRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == openAiSectionRow || position == googleSectionRow
                     || position == claudeSectionRow || position == deepseekSectionRow
-                    || position == qwenSectionRow || position == bailianSectionRow) {
+                    || position == qwenSectionRow || position == bailianSectionRow
+                    || position == atomgitSectionRow) {
                 return VIEW_TYPE_SHADOW;
             }
             return VIEW_TYPE_HEADER;

@@ -4176,6 +4176,12 @@
     <string name="ApiGroupClaude">Claude</string>
     <string name="ApiGroupDeepSeek">DeepSeek</string>
     <string name="ApiGroupQwen">千问</string>
+    <string name="ApiGroupAtomgit">AtomGit AI</string>
+    <string name="ChangeAtomgitApiKey">AtomGit AI 密钥</string>
+    <string name="FindAtomgitKeyUrl">https://atomgit.com/dashboard/resource-usage?tab=token</string>
+    <string name="AtomgitKeyWarning">提醒：这把密钥是 AtomGit 的全权限令牌，能建仓库、改代码托管设置，不只是调模型。只填在这台手机上，别贴进聊天或仓库。\n\n额度按月按 token 计量，只约束对话这一条链路；请求失败同样计费。\n\n模型地址必须用 api.gitcode.com，平台的 api.atomgit.com 对 AI 路由会返回 200 但正文是空的。</string>
+    <string name="ChangeAtomgitApiServerTips">走 OpenAI 兼容协议，基址固定是 .../api/v5/，不用再加 v1。改完点「验证」打一次请求；偶发 504 是平台排队超时，重试即可。</string>
+    <string name="AtomgitServerPlaceholder">地址格式不对，应形如 https://api.gitcode.com/api/v5/</string>
     <string name="ApiGroupBailian">百炼（阿里云）</string>
     <string name="BailianUsePublicServer">公用域名（未填专属域名）</string>
     <string name="AiModelListRow">模型列表</string>

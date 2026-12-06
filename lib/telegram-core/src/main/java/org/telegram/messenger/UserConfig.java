@@ -124,6 +124,10 @@ public class UserConfig extends BaseController {
     public final static String defaultApiServerBailian = "";
     public final static String fallbackApiServerBailian = "https://dashscope.aliyuncs.com/compatible-mode/v1/";
     public final static String bailianApiServerTemplate = "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/";
+    // AtomGit：平台自带的 OpenAI 兼容入口，按 token 计量每月免费额度
+    // 注意：AI 路由只在 api.gitcode.com 上可用，api.atomgit.com 会返回 200 但零字节
+    public final static String defaultApiServerAtomgit = "https://api.gitcode.com/api/v5/";
+    public final static String atomgitApiServerTemplate = "https://api.gitcode.com/api/v5/";
 
     public int aiModel = defaultAiModel;
     public double temperature = defaultTemperature;
@@ -153,6 +157,9 @@ public class UserConfig extends BaseController {
 
     public String apiKeyBailian;
     public String apiServerBailian = defaultApiServerBailian;
+
+    public String apiKeyAtomgit;
+    public String apiServerAtomgit = defaultApiServerAtomgit;
 
     /** DeepSeek 思考强度：0=关闭思考，1=low，2=high（默认），3=max */
     public int deepseekEffort = defaultDeepseekEffort;
@@ -310,6 +317,8 @@ public class UserConfig extends BaseController {
                         editor.putString("apiServerQwen", apiServerQwen);
                         editor.putString("apiKeyBailian", apiKeyBailian);
                         editor.putString("apiServerBailian", apiServerBailian);
+                        editor.putString("apiKeyAtomgit", apiKeyAtomgit);
+                        editor.putString("apiServerAtomgit", apiServerAtomgit);
                         editor.putInt("deepseekEffort", deepseekEffort);
                         editor.putBoolean("streamResponses", streamResponses);
                         editor.putBoolean("renderMarkdown", renderMarkdown);
@@ -553,6 +562,9 @@ public class UserConfig extends BaseController {
 
                 apiKeyBailian = preferences.getString("apiKeyBailian", "");
                 apiServerBailian = preferences.getString("apiServerBailian", defaultApiServerBailian);
+
+                apiKeyAtomgit = preferences.getString("apiKeyAtomgit", "");
+                apiServerAtomgit = preferences.getString("apiServerAtomgit", defaultApiServerAtomgit);
                 deepseekEffort = preferences.getInt("deepseekEffort", defaultDeepseekEffort);
             }
 
@@ -579,6 +591,7 @@ public class UserConfig extends BaseController {
         loadExtraModels("Deepseek", 1101);
         loadExtraModels("Qwen", 1201);
         loadExtraModels("Bailian", 1301);
+        loadExtraModels("Atomgit", 1601);
         aiModelList.put(0, new AiModelBean(LocaleController.getString("CustomModel", R.string.CustomModel), "custom Model", true));
 
         // 曾经选中的模型可能已经不存在（比如被删掉的内置项），回落到自定义模型，避免空模型名发请求
@@ -761,6 +774,16 @@ public class UserConfig extends BaseController {
         return TextUtils.isEmpty(apiServerBailian) ? fallbackApiServerBailian : apiServerBailian;
     }
 
+    public String getApiServerAtomgit() {
+        return TextUtils.isEmpty(apiServerAtomgit) ? defaultApiServerAtomgit : apiServerAtomgit;
+    }
+
+    public boolean isDefaultAtomgit() {
+
+        int aiModel = UserConfig.getInstance(currentAccount).aiModel;
+        return UserConfig.getInstance(currentAccount).isJudgeByModelAtomgit(aiModel);
+    }
+
     public boolean isDefaultBailian() {
 
         int aiModel = UserConfig.getInstance(currentAccount).aiModel;
@@ -862,6 +885,13 @@ public class UserConfig extends BaseController {
         if (aiModel == 906) return true;
         if (aiModel == 907) return true;
         if (aiModel == 908) return true;
+
+        return false;
+    }
+
+    public static boolean isJudgeByModelAtomgit(int aiModel) {
+
+        if (aiModel >= 1601 && aiModel <= 1690) return true;
 
         return false;
     }
@@ -1272,6 +1302,8 @@ public class UserConfig extends BaseController {
             apiServerQwen = defaultApiServerQwen;
             apiKeyBailian = "";
             apiServerBailian = defaultApiServerBailian;
+            apiKeyAtomgit = "";
+            apiServerAtomgit = defaultApiServerAtomgit;
             deepseekEffort = defaultDeepseekEffort;
         }
 

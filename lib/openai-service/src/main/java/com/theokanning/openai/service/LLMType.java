@@ -11,5 +11,6 @@ public enum LLMType {
  deepseek,
  qwen,
  bailian,
+ atomgit,
  unKnow,
 }

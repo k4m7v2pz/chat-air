@@ -28,3 +28,19 @@ chat-air 只保留实际在用的服务商出现在设置页；其余代码留�
 ## 关于「测试模型」按钮
 
 没有标准的“测试”接口。Chatbox 之类的测试按钮实际是发一条极小 chat 请求，会消耗极少量额度；`/models` 只能验证 key 是否可见模型列表，不代表能调通。
+
+## AtomGit AI（平台自带，按 token 月度免费额度）
+
+- 入口固定：`https://api.gitcode.com/api/v5/`，OpenAI 兼容，**没有 /v1 这一层**；代码里单独走
+  `processAtomgitPrefixUrl()`，不要套 OpenAI 那条「补 v1」的规则。
+- **域名陷阱**：AI 路由只认 `api.gitcode.com`。`api.atomgit.com` 对同一路径返回 200 但零字节，
+  看起来像成功、实际什么都没拿到。
+- 模型列表 `GET /models`，对话 `POST /chat/completions`（messages 必须是对象数组）。
+- 额度按月按 token 计量（约 2,000,000/月），只约束对话链路；**失败请求同样计费**，
+  思考链也算进总量，所以 `max_tokens` 别给太小。
+- 这把 key 是 **全 scope 的 AtomGit 用户令牌**（能建仓、改托管设置），不是「只有模型权限」的
+  专用 key。UI 里为此加了一段提醒文案，别把它贴进聊天、issue 或仓库。
+- 实测可用性（2026-12）：`deepseek-ai/DeepSeek-V4-Flash` 正常；`zai-org/GLM-5.1`、
+  `Qwen/Qwen2.5-VL-72B` 会在正文里返回平台错误（ModelArts.81009/81016），属于平台侧没接。
+- 偶发 504 是排队超时，重试即可；不要当密钥失效处理。
+- 号段：模型 id 1601–1690（`loadExtraModels("Atomgit", 1601)`），预览设置项 `isJudgeByModelAtomgit()`。
