@@ -2754,7 +2754,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         sharedMediaLayout.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.MATCH_PARENT));
         ActionBarMenu menu = actionBar.createMenu();
 
-        if (userId == getUserConfig().clientUserId) {
+        if (!BuildVars.IS_CHAT_AIR && userId == getUserConfig().clientUserId) {
             qrItem = menu.addItem(qr_button, R.drawable.msg_qr_mini, getResourceProvider());
             qrItem.setContentDescription(LocaleController.getString("GetQRCode", R.string.GetQRCode));
             updateQrItemVisibility(false);
@@ -7521,10 +7521,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     setAvatarRow = rowCount++;
                     setAvatarSectionRow = rowCount++;
                 }
-                numberSectionRow = rowCount++;
+                numberSectionRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
                 numberRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
-                setUsernameRow = rowCount++;
-                bioRow = rowCount++;
+                setUsernameRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
+                bioRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
 
                 settingsSectionRow = rowCount++;
 
@@ -7619,19 +7619,20 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
                 if (BuildVars.IS_CHAT_AIR) {
                     localAvatarRow = rowCount++;
-                }
-                infoHeaderRow = rowCount++;
-                if (!isBot && (hasPhone || !hasInfo)) {
-                    phoneRow = rowCount++;
-                }
-                if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
-                    userInfoRow = rowCount++;
-                }
-                if (user != null && username != null) {
-                    usernameRow = rowCount++;
-                }
-                if (phoneRow != -1 || userInfoRow != -1 || usernameRow != -1) {
-                    notificationsDividerRow = rowCount++;
+                } else {
+                    infoHeaderRow = rowCount++;
+                    if (!isBot && (hasPhone || !hasInfo)) {
+                        phoneRow = rowCount++;
+                    }
+                    if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
+                        userInfoRow = rowCount++;
+                    }
+                    if (user != null && username != null) {
+                        usernameRow = rowCount++;
+                    }
+                    if (phoneRow != -1 || userInfoRow != -1 || usernameRow != -1) {
+                        notificationsDividerRow = rowCount++;
+                    }
                 }
                 if (userId != getUserConfig().getClientUserId()) {
                     notificationsRow = rowCount++;
@@ -8564,7 +8565,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             otherItem.hideSubItem(gallery_menu_save);
         }
 
-        if (selfUser) {
+        if (selfUser && !BuildVars.IS_CHAT_AIR) {
+            // chat-air 没有服务器账号，退出等于清库且无法再登回来，直接不给这个入口。
             otherItem.addSubItem(logout, R.drawable.msg_leave, LocaleController.getString("LogOut", R.string.LogOut));
         }
         if (!isPulledDown) {
