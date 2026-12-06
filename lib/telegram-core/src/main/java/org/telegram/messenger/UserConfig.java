@@ -676,9 +676,9 @@ public class UserConfig extends BaseController {
 
     public void initDeepseek() {
         if (aiModelList == null) return;
-        aiModelList.put(501, new AiModelBean("DeepSeek V3", "deepseek-chat",
+        aiModelList.put(501, new AiModelBean("DeepSeek V4.1 Flash", "deepseek-flash",
                 true));
-        aiModelList.put(502, new AiModelBean("DeepSeek reasoner", "deepseek-reasoner",
+        aiModelList.put(502, new AiModelBean("DeepSeek V4 Pro", "deepseek-v4-pro",
                 true));
 
     }
