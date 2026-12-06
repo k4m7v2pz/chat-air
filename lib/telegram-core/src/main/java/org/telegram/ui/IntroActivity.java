@@ -1044,8 +1044,10 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         dialogUser.flags = 33555539;
         dialogUser.id = userId;
         dialogUser.phone = String.valueOf(userId);
-        dialogUser.flags2 |= MessagesController.UPDATE_MASK_CHAT_AIR_PROMPT;
-        dialogUser.prompt = UserConfig.defaultPrompt;
+        if (UserConfig.defaultPrompt != null && !UserConfig.defaultPrompt.isEmpty()) {
+            dialogUser.flags2 |= MessagesController.UPDATE_MASK_CHAT_AIR_PROMPT;
+            dialogUser.prompt = UserConfig.defaultPrompt;
+        }
 
         TLRPC.Dialog dialog = new TLRPC.TL_dialog();
 //        dialog.flags = 4;

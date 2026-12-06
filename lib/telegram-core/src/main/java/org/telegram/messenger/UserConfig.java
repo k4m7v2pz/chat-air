@@ -93,7 +93,7 @@ public class UserConfig extends BaseController {
     LongSparseArray<SaveToGallerySettingsHelper.DialogException> groupsSaveGalleryExceptions;
 
     public LinkedHashMap<Integer, AiModelBean> aiModelList = new LinkedHashMap<>();
-    public final static String defaultPrompt = "You are a helpful AI assistant.";
+    public final static String defaultPrompt = "";
     public final static int defaultAiModel = 0;
     public final static int defaultDeepseekEffort = 2;
     public final static double defaultTemperature = 0.7;
