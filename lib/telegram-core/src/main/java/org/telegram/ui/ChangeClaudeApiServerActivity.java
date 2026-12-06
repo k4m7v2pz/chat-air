@@ -20,6 +20,7 @@ import com.theokanning.openai.completion.chat.anthropic.ChatARequestMessage;
 import com.theokanning.openai.service.LLMType;
 import com.theokanning.openai.service.OpenAiService;
 
+import org.telegram.chatair.ChatAirModels;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
@@ -244,6 +245,11 @@ public class ChangeClaudeApiServerActivity extends BaseFragment {
 
     private void verifyKey() {
         if (isReq) return;
+        String testModel = ChatAirModels.firstModel(currentAccount, "Claude");
+        if (testModel.isEmpty()) {
+            AlertsCreator.showSimpleAlert(this, LocaleController.getString("ValidateNeedModel", R.string.ValidateNeedModel));
+            return;
+        }
         String newFirst;
         if (firstNameField.getText() == null) {
             return;
@@ -277,7 +283,7 @@ public class ChangeClaudeApiServerActivity extends BaseFragment {
                 .temperature(1.0)
                 .maxTokens(256)
                 .stream(false)
-                .model("claude-3-opus-20240229")
+                .model(testModel)
                 .build();
 
         List<ChatARequestMessage> chatMessageList = new ArrayList<>();

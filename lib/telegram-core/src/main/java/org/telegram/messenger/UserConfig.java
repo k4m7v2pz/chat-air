@@ -94,7 +94,7 @@ public class UserConfig extends BaseController {
 
     public LinkedHashMap<Integer, AiModelBean> aiModelList = new LinkedHashMap<>();
     public final static String defaultPrompt = "You are a helpful AI assistant.";
-    public final static int defaultAiModel = 15;
+    public final static int defaultAiModel = 0;
     public final static int defaultDeepseekEffort = 2;
     public final static double defaultTemperature = 0.7;
     public final static int defaultContextLimit = 30;
@@ -520,6 +520,10 @@ public class UserConfig extends BaseController {
 
                 //默认配置
                 aiModel = preferences.getInt("aiModel", defaultAiModel);
+                // 内置模型表已清空，旧的固定 id 可能已经不存在，直接落到自定义模型
+                if (aiModel != 0 && (aiModelList == null || !aiModelList.containsKey(aiModel))) {
+                    aiModel = 0;
+                }
                 temperature = Double.parseDouble(preferences.getString("temperature", String.valueOf(defaultTemperature)));
                 contextLimit = preferences.getInt("contextLimit", defaultContextLimit);
                 tokenLimit = preferences.getInt("tokenLimit", defaultTokenLimit);
@@ -563,38 +567,7 @@ public class UserConfig extends BaseController {
         } else {
             aiModelList = new LinkedHashMap<>();
         }
-        aiModelList.put(15, new AiModelBean("GPT-4o mini", "gpt-4o-mini", true));
-        aiModelList.put(13, new AiModelBean("GPT-4o", "gpt-4o", true));
-        aiModelList.put(17, new AiModelBean("GPT-4o-0806", "gpt-4o-2024-08-06", false));
-        aiModelList.put(18, new AiModelBean("GPT-4o-0513", "gpt-4o-2024-05-13", false));
-        aiModelList.put(27, new AiModelBean("GPT-4.1 mini", "gpt-4.1-mini-2025-04-14", true));
-        aiModelList.put(26, new AiModelBean("GPT-4.1", "gpt-4.1-2025-04-14", true));
-        aiModelList.put(25, new AiModelBean("GPT-4.5 preview", "gpt-4.5-preview-2025-02-27", true));
-        aiModelList.put(28, new AiModelBean("o4-mini", "o4-mini", true));
-        aiModelList.put(29, new AiModelBean("o3", "o3", true));
-        aiModelList.put(30, new AiModelBean("o3 Pro", "o3-pro", true));
-        aiModelList.put(23, new AiModelBean("o1", "o1", true));
-        aiModelList.put(19, new AiModelBean("o1 mini", "o1-mini", true));
-        aiModelList.put(20, new AiModelBean("o1 preview", "o1-preview", false));
-        aiModelList.put(21, new AiModelBean("o1 mini-2024-09-12", "o1-mini-2024-09-12", false));
-        aiModelList.put(22, new AiModelBean("o1 preview-2024-09-12", "o1-preview-2024-09-12", false));
-        aiModelList.put(1, new AiModelBean("GPT-3.5", "gpt-3.5-turbo", true));
-        aiModelList.put(2, new AiModelBean("GPT-3.5-0613", "gpt-3.5-turbo-0613", false));
-        aiModelList.put(3, new AiModelBean("GPT-3.5-16k", "gpt-3.5-turbo-16k", false));
-        aiModelList.put(4, new AiModelBean("GPT-3.5-16k-0613", "gpt-3.5-turbo-16k-0613", false));
-        aiModelList.put(12, new AiModelBean("GPT-3.5-0125", "gpt-3.5-turbo-0125", false));
-        aiModelList.put(5, new AiModelBean("GPT-4", "gpt-4", true));
-        aiModelList.put(16, new AiModelBean("GPT-4 Trubo", "gpt-4-turbo", true));
-        aiModelList.put(6, new AiModelBean("GPT-4-0613", "gpt-4-0613", false));
-        aiModelList.put(7, new AiModelBean("GPT-4-32k", "gpt-4-32k", true));
-        aiModelList.put(8, new AiModelBean("GPT-4-32k-0613", "gpt-4-32k-0613", false));
-        aiModelList.put(9, new AiModelBean("GPT-4-1106-preview", "gpt-4-1106-preview", false));
-        aiModelList.put(11, new AiModelBean("GPT-4-0125-preview", "gpt-4-0125-preview", false));
-        aiModelList.put(10, new AiModelBean("GPT-4-vision-preview", "gpt-4-vision-preview",
-                "GPT-4-vision-preview (Picture model)", false));
-        aiModelList.put(14, new AiModelBean("GPT-4o-Picture", "gpt-4o",
-                "GPT-4o (Picture model)", false));
-//        initOpenrouter();
+        // 原则：模型名不进 UI / 代码 / 文档（型号变动太快）。这里只加载用户自己拉取或手输的模型。
         initGoogle();
         loadExtraModels("Google", 1401);
         initClaude();
@@ -614,80 +587,15 @@ public class UserConfig extends BaseController {
         }
     }
 
-    //https://openrouter.ai/docs
-    private void initOpenrouter() {
-        if (aiModelList == null) return;
-        aiModelList.put(101, new AiModelBean("openrouter/gpt-3.5-turbo", "openai/gpt-3.5-turbo", true));
-        aiModelList.put(102, new AiModelBean("openroutergpt-3.5-turbo-0301", "openai/gpt-3.5-turbo-0301", true));
-        aiModelList.put(103, new AiModelBean("openrouter/gpt-3.5-turbo-16k", "openai/gpt-3.5-turbo-16k", true));
-        aiModelList.put(104, new AiModelBean("openrouter/gpt-4", "openai/gpt-4", true));
-        aiModelList.put(105, new AiModelBean("openrouter/gpt-4-0314", "openai/gpt-4-0314", true));
-        aiModelList.put(106, new AiModelBean("openrouter/gpt-4-32k", "openai/gpt-4-32k", true));
-        aiModelList.put(107, new AiModelBean("openrouter/gpt-4-32k-0314", "openai/gpt-4-32k-0314", true));
-        aiModelList.put(108, new AiModelBean("openrouter/anthropic/claude-2", "anthropic/claude-2", true));
-        aiModelList.put(109, new AiModelBean("openrouter/anthropic/claude-instant-v1", "anthropic/claude-instant-v1", true));
-        aiModelList.put(110, new AiModelBean("openrouter/anthropic/claude-instant-v1-100k", "anthropic/claude-instant-v1-100k", true));
-        aiModelList.put(111, new AiModelBean("openrouter/google/palm-2-chat-bison", "google/palm-2-chat-bison", true));
-        aiModelList.put(112, new AiModelBean("openrouter/google/palm-2-codechat-bison", "google/palm-2-codechat-bison", true));
-        aiModelList.put(113, new AiModelBean("openrouter/meta-llama/llama-2-13b-chat", "meta-llama/llama-2-13b-chat", true));
-        aiModelList.put(114, new AiModelBean("openrouter/meta-llama/llama-2-70b-chat", "meta-llama/llama-2-70b-chat", true));
-        aiModelList.put(115, new AiModelBean("openrouter/meta-llama/codellama-34b-instruct", "meta-llama/codellama-34b-instruct", true));
-        aiModelList.put(116, new AiModelBean("openrouter/nousresearch/nous-hermes-llama2-13b", "nousresearch/nous-hermes-llama2-13b", true));
-        aiModelList.put(117, new AiModelBean("openrouter/mancer/weaver", "mancer/weaver", true));
-        aiModelList.put(118, new AiModelBean("openrouter/gryphe/mythomax-L2-13b", "gryphe/mythomax-L2-13b", true));
-        aiModelList.put(119, new AiModelBean("openrouter/jondurbin/airoboros-l2-70b-2.1", "jondurbin/airoboros-l2-70b-2.1", true));
-    }
-
     // https://ai.google.dev/models/gemini
     public void initGoogle() {
-        if (aiModelList == null) return;
-        aiModelList.put(823, new AiModelBean("Gemini 2.5 Flash", "gemini-2.5-flash", true));
-        aiModelList.put(819, new AiModelBean("Gemini 2.5 Flash pre-0417", "gemini-2.5-flash-preview-04-17", true));
-        aiModelList.put(822, new AiModelBean("Gemini 2.5 Pro", "gemini-2.5-pro", true));
-        aiModelList.put(821, new AiModelBean("Gemini 2.5 Pro pre-0506", "gemini-2.5-pro-preview-05-06", false));
-        aiModelList.put(820, new AiModelBean("Gemini 2.5 Pro exp-0325", "gemini-2.5-pro-exp-03-25", false));
-        aiModelList.put(815, new AiModelBean("Gemini 2.0 Flash", "gemini-2.0-flash", true));
-        aiModelList.put(818, new AiModelBean("Gemini 2.0 Flash thinking", "gemini-2.0-flash-thinking-exp-01-21", true));
-        aiModelList.put(816, new AiModelBean("Gemini 2.0 Flash lite", "gemini-2.0-flash-lite-001", true));
-        aiModelList.put(814, new AiModelBean("Gemini 2.0 Flash exp", "gemini-2.0-flash-exp", true));
-        aiModelList.put(817, new AiModelBean("Gemini 2.0 Pro exp-0205", "gemini-2.0-pro-exp-02-05", true));
-        aiModelList.put(803, new AiModelBean("Gemini Pro 1.5", "gemini-1.5-pro-latest", false));
-        aiModelList.put(811, new AiModelBean("Gemini Pro 1.5 002", "gemini-1.5-pro-002", false));
-        aiModelList.put(807, new AiModelBean("Gemini Pro 1.5 exp-0827", "gemini-1.5-pro-exp-0827", false));
-        aiModelList.put(808, new AiModelBean("Gemini Pro 1.5 exp-0801", "gemini-1.5-pro-exp-0801", false));
-        aiModelList.put(804, new AiModelBean("Gemini 1.5 Flash", "gemini-1.5-flash-latest", false));
-        aiModelList.put(812, new AiModelBean("Gemini 1.5 Flash 002", "gemini-1.5-flash-002", false));
-        aiModelList.put(801, new AiModelBean("Gemini Pro 1.0", "gemini-pro", false));
-        aiModelList.put(809, new AiModelBean("Gemini 1.5 Flash exp-0827", "gemini-1.5-flash-exp-0827", false));
-        aiModelList.put(813, new AiModelBean("Gemini 1.5 Flash 8b exp-0924", "gemini-1.5-flash-8b-exp-0924", false));
-        aiModelList.put(810, new AiModelBean("Gemini 1.5 Flash 8b exp-0827", "gemini-1.5-flash-8b-exp-0827", false));
-        aiModelList.put(802, new AiModelBean("Gemini Pro false", "gemini-pro-vision",
-                "Gemini Pro Vision (Picture model)", false));
-        aiModelList.put(805, new AiModelBean("Gemini Pro 1.5 Picture", "gemini-1.5-pro-latest",
-                "Gemini Pro 1.5 (Picture model)", false));
-        aiModelList.put(806, new AiModelBean("Gemini 1.5 Flash Picture", "gemini-1.5-flash-latest",
-                "Gemini 1.5 Flash (Picture model)", false));
-
+        // 不内置任何模型名：用户在「API 服务器设置 → 模型列表」里拉取，或用自定义模型手输
+        // Gemini
     }
 
     public void initClaude() {
-        if (aiModelList == null) return;
-        aiModelList.put(907, new AiModelBean("Claude 4 opus", "claude-opus-4-20250514",
-                true));
-        aiModelList.put(908, new AiModelBean("Claude 4 sonnet", "claude-sonnet-4-20250514",
-                true));
-        aiModelList.put(905, new AiModelBean("Claude 3.7 sonnet", "claude-3-7-sonnet-20250219",
-                true));
-        aiModelList.put(904, new AiModelBean("Claude 3.5 sonnet", "claude-3-5-sonnet-20240620",
-                true));
-        aiModelList.put(906, new AiModelBean("Claude 3.5 haiku", "claude-3-5-haiku-20241022",
-                true));
-        aiModelList.put(901, new AiModelBean("Claude 3 haiku", "claude-3-haiku-20240307",
-                false));
-        aiModelList.put(902, new AiModelBean("Claude 3 opus", "claude-3-opus-20240229",
-                false));
-        aiModelList.put(903, new AiModelBean("Claude 3 sonnet", "claude-3-sonnet-20240229",
-                false));
+        // 不内置任何模型名：用户在「API 服务器设置 → 模型列表」里拉取，或用自定义模型手输
+        // Claude
     }
 
     /**
@@ -731,23 +639,13 @@ public class UserConfig extends BaseController {
     }
 
     public void initBailian() {
-        if (aiModelList == null) return;
-        aiModelList.put(701, new AiModelBean("Qwen4 Max (百炼)", "qwen4-max", true));
-        aiModelList.put(702, new AiModelBean("Qwen3.8 Max (百炼)", "qwen3.8-max", true));
-        aiModelList.put(703, new AiModelBean("Qwen3.8 Flash (百炼)", "qwen3.8-flash", true));
-        aiModelList.put(704, new AiModelBean("Qwen Plus (百炼)", "qwen-plus", true));
+        // 不内置任何模型名：用户在「API 服务器设置 → 模型列表」里拉取，或用自定义模型手输
+        // 百炼
     }
 
     public void initQwen() {
-        if (aiModelList == null) return;
-        aiModelList.put(601, new AiModelBean("Qwen4 Max", "qwen4-max",
-                true));
-        aiModelList.put(602, new AiModelBean("Qwen3.8 Max", "qwen3.8-max",
-                true));
-        aiModelList.put(603, new AiModelBean("Qwen3.8 Flash", "qwen3.8-flash",
-                true));
-        aiModelList.put(604, new AiModelBean("Qwen Plus", "qwen-plus",
-                true));
+        // 不内置任何模型名：用户在「API 服务器设置 → 模型列表」里拉取，或用自定义模型手输
+        // 千问
     }
 
     public static boolean isOpenAiMulti(String model) {

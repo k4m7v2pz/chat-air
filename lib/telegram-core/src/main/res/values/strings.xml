@@ -3600,6 +3600,7 @@
     <string name="ChangeDeepseekApiKey">DeepSeek API Key</string>
     <string name="ChangeQwenApiKey">Qwen API Key</string>
     <string name="ValidateTitle">Validate</string>
+    <string name="ValidateNeedModel">Add a model in "Models" first, then validate the key</string>
     <string name="ValidateSuccess">Validate Success</string>
     <string name="FindKey">Find API key</string>
     <string name="FindKeyUrl">https://platform.openai.com/account/api-keys</string>

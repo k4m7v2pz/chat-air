@@ -4200,6 +4200,7 @@
     <string name="ApiServerTips">点击更改 API 服务器</string>
     <string name="ChangeApiKey">API 密钥</string>
     <string name="ValidateTitle">验证</string>
+    <string name="ValidateNeedModel">先在「模型列表」里添加一个模型，再来校验密钥</string>
     <string name="ValidateSuccess">验证成功</string>
     <string name="FindKey">查找 API 密钥</string>
     <string name="FindKeyUrl">https://platform.openai.com/account/api-keys</string>

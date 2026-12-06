@@ -20,6 +20,7 @@ import com.theokanning.openai.completion.chat.ChatMessageRole;
 import com.theokanning.openai.service.LLMType;
 import com.theokanning.openai.service.OpenAiService;
 
+import org.telegram.chatair.ChatAirModels;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
@@ -217,6 +218,11 @@ public class ChangeApiKeyActivity extends BaseFragment {
 
     private void verifyKey() {
         if (isReq) return;
+        String testModel = ChatAirModels.firstModel(currentAccount, "OpenAi");
+        if (testModel.isEmpty()) {
+            AlertsCreator.showSimpleAlert(this, LocaleController.getString("ValidateNeedModel", R.string.ValidateNeedModel));
+            return;
+        }
         String newFirst;
         if (firstNameField.getText() == null) {
             return;
@@ -240,7 +246,7 @@ public class ChangeApiKeyActivity extends BaseFragment {
         chatMessageList.add(sendChatMessage);
 
         ChatCompletionRequest chatCompletionRequest  = ChatCompletionRequest.builder()
-                .model("gpt-4o-mini")
+                .model(testModel)
                 .temperature(0.1)
                 .maxTokens(256)
                 .build().setMessages(chatMessageList);

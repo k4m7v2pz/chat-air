@@ -22,6 +22,7 @@ import com.theokanning.openai.completion.chat.ChatGMessageRole;
 import com.theokanning.openai.service.LLMType;
 import com.theokanning.openai.service.OpenAiService;
 
+import org.telegram.chatair.ChatAirModels;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
@@ -217,6 +218,11 @@ public class ChangeGoogleApiKeyActivity extends BaseFragment {
 
     private void verifyKey() {
         if (isReq) return;
+        String testModel = ChatAirModels.firstModel(currentAccount, "Google");
+        if (testModel.isEmpty()) {
+            AlertsCreator.showSimpleAlert(this, LocaleController.getString("ValidateNeedModel", R.string.ValidateNeedModel));
+            return;
+        }
         String newFirst;
         if (firstNameField.getText() == null) {
             return;
@@ -257,8 +263,8 @@ public class ChangeGoogleApiKeyActivity extends BaseFragment {
 
         completionRequest.setContents(chatGMessageList);
 
-        openAiService.createChatGCompletion(completionRequest, "gemini-pro",
-                UserConfig.getGoogleVersion("gemini-pro"),
+        openAiService.createChatGCompletion(completionRequest, testModel,
+                UserConfig.getGoogleVersion(testModel),
                 new BaseMessage(), new OpenAiService.ResultGCallBack() {
                     @Override
                     public void onSuccess(ChatGCompletionResponse result) {
