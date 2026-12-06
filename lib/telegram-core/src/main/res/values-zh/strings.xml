@@ -4171,6 +4171,10 @@
     <string name="TokenText">Token</string>
     <string name="EditChatName">编辑聊天名称</string>
     <string name="GlobalAiParametersHeader">全局AI参数</string>
+    <string name="ApiGroupOpenAI">OpenAI</string>
+    <string name="ApiGroupGemini">Gemini</string>
+    <string name="ApiGroupClaude">Claude</string>
+    <string name="ApiGroupDeepSeek">DeepSeek</string>
     <string name="ApiServerSetting">API服务器设置</string>
     <string name="ApiKey">API密钥</string>
     <string name="ApiKeyTips">点击更改API密钥</string>

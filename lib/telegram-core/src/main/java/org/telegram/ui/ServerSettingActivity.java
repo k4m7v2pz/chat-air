@@ -38,29 +38,25 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
     private ListAdapter adapter;
     private LinearLayoutManager layoutManager;
 
-    private int apiKeyHeaderRow;
+    private int openAiHeaderRow;
     private int apiKeyRow;
-    private int apiKeySectionRow;
-    private int apiServerHeaderRow;
     private int apiServerRow;
-    private int googleSectionRow;
-    private int apiKeyGoogleHeaderRow;
+    private int openAiSectionRow;
+
+    private int googleHeaderRow;
     private int apiKeyGoogleRow;
-    private int apiKeyGoogleSectionRow;
-    private int apiServerGoogleHeaderRow;
     private int apiServerGoogleRow;
-    private int claudeSectionRow;
-    private int apiKeyClaudeHeaderRow;
+    private int googleSectionRow;
+
+    private int claudeHeaderRow;
     private int apiKeyClaudeRow;
-    private int apiKeyClaudeSectionRow;
-    private int apiServerClaudeHeaderRow;
     private int apiServerClaudeRow;
-    private int deepseekSectionRow;
-    private int apiKeyDeepseekHeaderRow;
+    private int claudeSectionRow;
+
+    private int deepseekHeaderRow;
     private int apiKeyDeepseekRow;
-    private int apiKeyDeepseekSectionRow;
-    private int apiServerDeepseekHeaderRow;
     private int apiServerDeepseekRow;
+    private int deepseekSectionRow;
 
     private int rowCount = 0;
 
@@ -71,39 +67,25 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         getNotificationCenter().addObserver(this, NotificationCenter.updateDeepseekApiKey);
         getNotificationCenter().addObserver(this, NotificationCenter.updateDeepseekApiServer);
 
-        apiKeyHeaderRow = rowCount++;
+        openAiHeaderRow = rowCount++;
         apiKeyRow = rowCount++;
-        apiKeySectionRow = rowCount++;
-
-        apiServerHeaderRow = rowCount++;
         apiServerRow = rowCount++;
+        openAiSectionRow = rowCount++;
 
+        googleHeaderRow = rowCount++;
+        apiKeyGoogleRow = rowCount++;
+        apiServerGoogleRow = rowCount++;
         googleSectionRow = rowCount++;
 
-        apiKeyGoogleHeaderRow = rowCount++;
-        apiKeyGoogleRow = rowCount++;
-        apiKeyGoogleSectionRow = rowCount++;
-
-        apiServerGoogleHeaderRow = rowCount++;
-        apiServerGoogleRow = rowCount++;
-
+        claudeHeaderRow = rowCount++;
+        apiKeyClaudeRow = rowCount++;
+        apiServerClaudeRow = rowCount++;
         claudeSectionRow = rowCount++;
 
-        apiKeyClaudeHeaderRow = rowCount++;
-        apiKeyClaudeRow = rowCount++;
-        apiKeyClaudeSectionRow = rowCount++;
-
-        apiServerClaudeHeaderRow = rowCount++;
-        apiServerClaudeRow = rowCount++;
-
-        deepseekSectionRow = rowCount++;
-
-        apiKeyDeepseekHeaderRow = rowCount++;
+        deepseekHeaderRow = rowCount++;
         apiKeyDeepseekRow = rowCount++;
-        apiKeyDeepseekSectionRow = rowCount++;
-
-        apiServerDeepseekHeaderRow = rowCount++;
         apiServerDeepseekRow = rowCount++;
+        deepseekSectionRow = rowCount++;
         return super.onFragmentCreate();
     }
 
@@ -238,22 +220,14 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
             switch (holder.getItemViewType()) {
                 case VIEW_TYPE_HEADER: {
                     HeaderCell headerCell = (HeaderCell) holder.itemView;
-                    if (position == apiKeyHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiKey", R.string.ApiKey));
-                    } else if (position == apiServerHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiServer", R.string.ApiServer));
-                    } else if (position == apiKeyGoogleHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiKeyGoogle", R.string.ApiKeyGoogle));
-                    } else if (position == apiServerGoogleHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiServerGoogle", R.string.ApiServerGoogle));
-                    } else if (position == apiKeyClaudeHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiKeyClaude", R.string.ApiKeyClaude));
-                    } else if (position == apiServerClaudeHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiServerClaude", R.string.ApiServerClaude));
-                    } else if (position == apiKeyDeepseekHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiKeyDeepseek", R.string.ApiKeyDeepseek));
-                    } else if (position == apiServerDeepseekHeaderRow) {
-                        headerCell.setText(LocaleController.getString("ApiServerDeepseek", R.string.ApiServerDeepseek));
+                    if (position == openAiHeaderRow) {
+                        headerCell.setText(LocaleController.getString("ApiGroupOpenAI", R.string.ApiGroupOpenAI));
+                    } else if (position == googleHeaderRow) {
+                        headerCell.setText(LocaleController.getString("ApiGroupGemini", R.string.ApiGroupGemini));
+                    } else if (position == claudeHeaderRow) {
+                        headerCell.setText(LocaleController.getString("ApiGroupClaude", R.string.ApiGroupClaude));
+                    } else if (position == deepseekHeaderRow) {
+                        headerCell.setText(LocaleController.getString("ApiGroupDeepSeek", R.string.ApiGroupDeepSeek));
                     }
                     break;
                 }
@@ -266,68 +240,56 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                     TextDetailSettingsCell settingsCell = (TextDetailSettingsCell) holder.itemView;
                     settingsCell.setMultilineDetail(true);
                     if (position == apiKeyRow) {
-                        settingsCell.setTextAndValue(
-                                LocaleController.formatApiKey(UserConfig.getInstance(currentAccount).apiKey),
-                                LocaleController.getString("ApiKeyTips", R.string.ApiKeyTips), false);
-                    } else if (position == apiServerRow){
-                        settingsCell.setTextAndValue(
-                                UserConfig.getInstance(currentAccount).apiServer,
-                                LocaleController.getString("ApiServerTips", R.string.ApiServerTips), false);
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKey, true);
+                    } else if (position == apiServerRow) {
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServer, false);
                     } else if (position == apiKeyGoogleRow) {
-                        settingsCell.setTextAndValue(
-                                LocaleController.formatApiKey(UserConfig.getInstance(currentAccount).apiKeyGoogle),
-                                LocaleController.getString("ApiKeyTips", R.string.ApiKeyTips), false);
-                    } else if (position == apiServerGoogleRow){
-                        settingsCell.setTextAndValue(
-                                UserConfig.getInstance(currentAccount).apiServerGoogle,
-                                LocaleController.getString("ApiServerTips", R.string.ApiServerTips), false);
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyGoogle, true);
+                    } else if (position == apiServerGoogleRow) {
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerGoogle, false);
                     } else if (position == apiKeyClaudeRow) {
-                        settingsCell.setTextAndValue(
-                                LocaleController.formatApiKey(UserConfig.getInstance(currentAccount).apiKeyClaude),
-                                LocaleController.getString("ApiKeyTips", R.string.ApiKeyTips), false);
-                    } else if (position == apiServerClaudeRow){
-                        settingsCell.setTextAndValue(
-                                UserConfig.getInstance(currentAccount).apiServerClaude,
-                                LocaleController.getString("ApiServerTips", R.string.ApiServerTips), false);
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyClaude, true);
+                    } else if (position == apiServerClaudeRow) {
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerClaude, false);
                     } else if (position == apiKeyDeepseekRow) {
-                        settingsCell.setTextAndValue(
-                                LocaleController.formatApiKey(UserConfig.getInstance(currentAccount).apiKeyDeepseek),
-                                LocaleController.getString("ApiKeyTips", R.string.ApiKeyTips), false);
-                    } else if (position == apiServerDeepseekRow){
-                        settingsCell.setTextAndValue(
-                                UserConfig.getInstance(currentAccount).apiServerDeepseek,
-                                LocaleController.getString("ApiServerTips", R.string.ApiServerTips), false);
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyDeepseek, true);
+                    } else if (position == apiServerDeepseekRow) {
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerDeepseek, false);
                     }
                 }
             }
         }
 
+        private void bindKeyCell(TextDetailSettingsCell cell, String key, boolean divider) {
+            String value = LocaleController.formatApiKey(key);
+            if (value == null || value.length() == 0) {
+                value = LocaleController.getString("ApiKeyTips", R.string.ApiKeyTips);
+            }
+            cell.setTextAndValue(LocaleController.getString("ApiKey", R.string.ApiKey), value, divider);
+        }
+
+        private void bindServerCell(TextDetailSettingsCell cell, String server, boolean divider) {
+            if (server == null || server.length() == 0) {
+                server = LocaleController.getString("ApiServerTips", R.string.ApiServerTips);
+            }
+            cell.setTextAndValue(LocaleController.getString("ApiServer", R.string.ApiServer), server, divider);
+        }
+
         @Override
         public int getItemViewType(int position) {
-            if (position == apiKeyHeaderRow || position == apiServerHeaderRow
-                    || position == apiKeyGoogleHeaderRow || position == apiServerGoogleHeaderRow
-                    || position == apiKeyClaudeHeaderRow || position == apiServerClaudeHeaderRow
-                    || position == apiKeyDeepseekHeaderRow || position == apiServerDeepseekHeaderRow
-            ) {
+            if (position == openAiHeaderRow || position == googleHeaderRow
+                    || position == claudeHeaderRow || position == deepseekHeaderRow) {
                 return VIEW_TYPE_HEADER;
             } else if (position == apiKeyRow || position == apiServerRow
                     || position == apiKeyGoogleRow || position == apiServerGoogleRow
                     || position == apiKeyClaudeRow || position == apiServerClaudeRow
-                    || position == apiKeyDeepseekRow || position == apiServerDeepseekRow
-            ){
+                    || position == apiKeyDeepseekRow || position == apiServerDeepseekRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
-            } else if (position == apiKeySectionRow || position == apiKeyGoogleSectionRow
-                    || position == googleSectionRow){
+            } else if (position == openAiSectionRow || position == googleSectionRow
+                    || position == claudeSectionRow || position == deepseekSectionRow) {
                 return VIEW_TYPE_SHADOW;
-            } else if (position == apiKeySectionRow || position == apiKeyClaudeSectionRow
-                    || position == claudeSectionRow){
-                return VIEW_TYPE_SHADOW;
-            } else if (position == apiKeySectionRow || position == apiKeyDeepseekSectionRow
-                    || position == deepseekSectionRow){
-                return VIEW_TYPE_SHADOW;
-            } else {
-                return 0;
             }
+            return VIEW_TYPE_HEADER;
         }
     }
 
