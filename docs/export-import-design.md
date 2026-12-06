@@ -1,7 +1,8 @@
-# 数据导出 / 导入 · 设计选项（待决策）
+# 数据导出 / 导入
 
-> 状态：**未实现**。这是一份摆选项的文档，不是结论。用户明确说自己没法在 JSON / JSONL 之间拍板，所以把利弊铺平，等他挑。
-> 优先级：导出 > 导入。导入可以后做，导出不要拖——旧包的聊天记录已经有过一次"拿不出来"的教训。
+> 状态：**导出已实现（方案 A）**；导入未实现。
+> 选型结论：用户没法在 JSON / JSONL 里做选择，工程侧直接拍 A（单个 JSON）。理由：一个文件、人眼可读、`jq`/Python 直接能验；流式写出 + 200 条 flush 一次，避免几千条消息撑爆堆。真正需要 JSONL 的规模（十万条以上）当前不存在，等有实测再换格式，`schema` 字段留给迁移。
+> 入口：设置页 →「导出数据」，走系统文件选择器（SAF，`ACTION_CREATE_DOCUMENT`），不需要 root，也不需要存储权限。
 
 ## 要导出什么
 
@@ -75,3 +76,18 @@
 2. 落盘到 `Downloads/ChatAir/chat-air-YYYYMMDD-HHMM.json`，完成后给"分享"按钮（`FileProvider`）。
 3. 导入：读文件 → 校验 schema → 清空重建 → 提示重启生效。
 4. 视情况加 B 格式导出（同一个入口，长按或二级菜单选"流式导出"）。
+
+## 已实现的导出（v1）
+
+- 实现：`lib/telegram-core/src/main/java/org/telegram/chatair/ChatAirExporter.java`，在 storage 线程读 `messages_v2` / `users` 表，直接反序列化 `data` blob，不经过内存消息缓存，因此历史消息（即使从未滚到过）也能导出。
+- 入口 UI：`ProfileActivity`（设置页，chat-air 专属行）「导出数据」，`REQUEST_EXPORT_DATA = 6114`。
+- 文件：`chatair-backup-yyyyMMdd-HHmm.json`，用户自己选目录（下载、U 盘、网盘客户端均可）。
+- 字段：`schema` / `version` / `exported_at` / `app_version` / `contains_secrets` / `dialogs[]`（`id`、`title`、可选 `prompt`、`messages[]`）/ `settings` / `stats`。
+- 每条消息：`id`、`date`、`out`、`type`（text/photo/document/webpage/location/contact）、`text`。
+- 凭证（API Key、token）**不导出**，`contains_secrets` 固定 `false`；要带走 key 自己抄，不放进备份文件。
+- 冒烟：模拟器导出得到合法 JSON，`stats` 与会话数、消息数一致，标题已去掉数据库里的 `;;;` 分隔符。
+
+## 待办
+
+- 导入：只做整包重建（先建会话与用户行，再 `putMessages`），导入前自动备份当前库。
+- 附件（图片/语音）目前不在备份内，只有文本与 `type` 标记。

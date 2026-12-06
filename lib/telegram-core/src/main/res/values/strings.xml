@@ -3637,6 +3637,7 @@
     <string name="PromptImportEmpty">Nothing to import</string>
     <string name="PromptImportFailed">Import failed</string>
     <string name="PromptImportedCount">Imported %1$d prompt(s)</string>
+    <string name="ExportData">Export data</string>
     <string name="EmailMe">Email me</string>
     <string name="AskAQuestionUrl">https://github.com/k4m7v2pz/chat-air/issues</string>
     <string name="FaqUrl">https://github.com/k4m7v2pz/chat-air</string>

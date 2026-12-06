@@ -4231,6 +4231,7 @@
     <string name="PromptImportEmpty">没有可导入的内容</string>
     <string name="PromptImportFailed">导入失败</string>
     <string name="PromptImportedCount">已导入 %1$d 条提示词</string>
+    <string name="ExportData">导出数据</string>
     <string name="EmailMe">给我发邮件</string>
     <string name="FaqUrl">https://github.com/k4m7v2pz/chat-air</string>
     <string name="ChangeApiServerMoreInfo">查看配置自定义Server教程</string>
