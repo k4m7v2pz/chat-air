@@ -7543,7 +7543,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 privacyRow = rowCount++;
                 notificationRow = rowCount++;
                 dataRow = rowCount++;
-                liteModeRow = rowCount++;
+                if (!BuildVars.IS_CHAT_AIR) {
+                    liteModeRow = rowCount++;
+                }
 //                stickersRow = rowCount++;
                 if (getMessagesController().filtersEnabled || !getMessagesController().dialogFilters.isEmpty()) {
                     filtersRow = rowCount++;
