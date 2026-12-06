@@ -94,6 +94,7 @@ Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theok
 - 文档默认中文，面向开发者的说明保持简短、可执行。
 - 构建走 `./gradlew assembleDebug` 之类标准入口，不要提交本地的 `local.properties`、签名文件、`*.keystore`、IDE 配置。
 - 改动优先小而聚焦，一次提交一件事；提交信息首行写清"改了什么 + 为什么"。
+- debug 版是冒烟测试用的：包名 `info.flyun.chatair.beta`、启动器名字 `ChatAir debug`、图标带 45° 红带、界面右上角有 DEBUG 角标。改完直接 `adb install -r` 装到真机或模拟器，不需要事先征求同意；装完说明一句就行。正式版走卸载重装，另说。
 
 ## 许可证合规（GPL-3.0）
 

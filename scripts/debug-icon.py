@@ -27,7 +27,7 @@ def font(size):
                 pass
     return ImageFont.load_default()
 
-def corner_ribbon(img, r_frac, label="DEBUG", d_frac=0.70, t_frac=0.46, fs_frac=0.26):
+def corner_ribbon(img, r_frac, label="DEBUG", d_frac=0.70, t_frac=0.46, fs_frac=0.20):
     S = img.size[0]
     R = S * r_frac
     d = R * d_frac
