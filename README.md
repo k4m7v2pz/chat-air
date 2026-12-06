@@ -35,4 +35,4 @@
 
 ## 许可与致谢
 
-GPL-3.0，继承自上游，全文见 [LICENSE](LICENSE)。修改声明、第三方组件许可位置与源代码获取方式见 [NOTICE.md](NOTICE.md)。原作者与项目：[flyun/chatAir](https://github.com/flyun/chatAir)、Telegram for Android（Nikolai Kudashov）。感谢 JetBrains 提供开源 IDE 授权。
+GPL-3.0，继承自上游，全文见 [LICENSE](LICENSE)。修改声明、第三方组件许可位置与源代码获取方式见 [NOTICE.md](NOTICE.md)。原作者与项目：[flyun/chatAir](https://github.com/flyun/chatAir)、Telegram for Android（Nikolai Kudashov）。开发过程主要靠各家 AI Agent 平台完成，感谢这些平台在项目期间提供的免费额度与对话能力（不逐一点名，也不代表任何背书关系）。

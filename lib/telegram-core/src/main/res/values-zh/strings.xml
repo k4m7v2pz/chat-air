@@ -2951,7 +2951,7 @@
     <string name="InvalidLastName">抱歉，这个姓氏不能被使用</string>
     <string name="Loading">载入中...</string>
     <string name="NoPlayerInstalled">没有可用的视频播放器，请先安装一个再播放</string>
-    <string name="NoMailInstalled">请发送邮件到 flyun50@gmail.com 来告诉我们您遇到的问题。</string>
+    <string name="NoMailInstalled">这台设备上没找到邮件应用。</string>
     <string name="NoHandleAppInstalled">您没有安装可执行 %1$s 类型文件的应用，请先安装一个再继续</string>
     <string name="InviteUser">此用户还未加入 ChatAir ，是否发送邀请？</string>
     <string name="AreYouSure">您确定吗？</string>
@@ -4232,7 +4232,7 @@
     <string name="PromptImportFailed">导入失败</string>
     <string name="PromptImportedCount">已导入 %1$d 条提示词</string>
     <string name="EmailMe">给我发邮件</string>
-    <string name="FaqUrl">https://github.com/flyun/chatAir/wiki/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98</string>
+    <string name="FaqUrl">https://github.com/k4m7v2pz/chat-air</string>
     <string name="ChangeApiServerMoreInfo">查看配置自定义Server教程</string>
     <string name="ChangeApiServerTips">符合OpenAI协议，可配置自定义Server。输入聊天请求接口网址，会自动匹配自定义Server。\n\n例如聊天请求接口网址 https://a.b.com/chat/completions/ 可配置 https://a.b.com/chat/completions/\n\nOpenAI可配置 https://api.openai.com/v1/chat/completions/ 或者 https://api.openai.com/</string>
     <string name="ChangeApiServerMoreInfoUrl">https://github.com/flyun/chatAir/wiki/%E9%85%8D%E7%BD%AE%E8%87%AA%E5%AE%9A%E4%B9%89%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%95%99%E7%A8%8B</string>

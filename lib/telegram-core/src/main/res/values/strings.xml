@@ -3638,8 +3638,8 @@
     <string name="PromptImportFailed">Import failed</string>
     <string name="PromptImportedCount">Imported %1$d prompt(s)</string>
     <string name="EmailMe">Email me</string>
-    <string name="AskAQuestionUrl">https://github.com/flyun/chatAir/discussions</string>
-    <string name="FaqUrl">https://github.com/flyun/chatAir/wiki/Common-problem</string>
+    <string name="AskAQuestionUrl">https://github.com/k4m7v2pz/chat-air/issues</string>
+    <string name="FaqUrl">https://github.com/k4m7v2pz/chat-air</string>
     <string name="ChangeApiServerMoreInfo">View the Configuring a Custom Server tutorial</string>
     <string name="ChangeApiServerTips">Complies with the OpenAI protocol and can configure a custom Server.Enter the chat request interface URL and it will automatically match the custom Server.\n\nFor example, the chat request interface URL is https://a.b.com/chat/completions/ and can be configured as https://a.b.com/chat/completions/\n\nOpenAI can be configured with https://api.openai.com/v1/chat/completions/ or https://api.openai.com/</string>
     <string name="ChangeApiServerMoreInfoUrl">https://github.com/flyun/chatAir/wiki/Configuring-a-custom-server-tutorial</string>
@@ -3893,7 +3893,7 @@
     <string name="InvalidLastName">Sorry, this last name can\'t be used</string>
     <string name="Loading">Loading...</string>
     <string name="NoPlayerInstalled">You don\'t have a video player, please install one to continue</string>
-    <string name="NoMailInstalled">Please send an email describing your problem to flyun50@gmail.com</string>
+    <string name="NoMailInstalled">No email app found on this device.</string>
     <string name="NoHandleAppInstalled">You don\'t have applications that can handle the file type \'%1$s\', please install one to continue</string>
     <string name="InviteUser">This user does not have ChatAir yet, send an invitation?</string>
     <string name="AreYouSure">Are you sure?</string>

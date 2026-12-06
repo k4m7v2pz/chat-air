@@ -357,17 +357,13 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
             items.add(new Item(33, LocaleController.getString("ApiServerSetting", R.string.ApiServerSetting), apiServerIcon));
             items.add(new Item(32, LocaleController.getString("GlobalAiParametersHeader", R.string.GlobalAiParametersHeader), aiIcon));
             items.add(new Item(30, LocaleController.getString("ChatSettings", R.string.ChatSettings), chatSettingsIcon));
-            items.add(new Item(31, LocaleController.getString("Language", R.string.Language), languageIcon));
             items.add(null); // divider
         }
 
         if (!BuildVars.IS_CHAT_AIR) items.add(null); // divider
         if (!BuildVars.IS_CHAT_AIR) items.add(new Item(7, LocaleController.getString("InviteFriends", R.string.InviteFriends), inviteIcon));
-        items.add(new Item(13, LocaleController.getString("TelegramFaq", R.string.TelegramFaq), helpIcon));
-        if (BuildVars.IS_CHAT_AIR) {
-            items.add(new Item(14, LocaleController.getString("AskAQuestion", R.string.AskAQuestion), askAQuestion));
-            items.add(new Item(16, LocaleController.getString("EmailMe", R.string.EmailMe), emailMe));
-        }
+        // 常见问题 / 向我们提问 / 给我发邮件 / 语言 已收进「设置」页，抽屉不再重复
+        if (!BuildVars.IS_CHAT_AIR) items.add(new Item(13, LocaleController.getString("TelegramFaq", R.string.TelegramFaq), helpIcon));
     }
 
     public int getId(int position) {
