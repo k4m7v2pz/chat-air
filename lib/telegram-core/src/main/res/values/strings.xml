@@ -3566,6 +3566,8 @@
     <string name="ApiGroupClaude">Claude</string>
     <string name="ApiGroupDeepSeek">DeepSeek</string>
     <string name="ApiGroupQwen">Qwen</string>
+    <string name="ApiGroupBailian">Bailian (Aliyun)</string>
+    <string name="BailianUsePublicServer">Public domain (no workspace domain set)</string>
     <string name="ApiServerSetting">API Server Settings</string>
     <string name="ApiKey">API Key</string>
     <string name="ApiKeyGoogle">Gemini API Key</string>
@@ -3628,6 +3630,10 @@
     <string name="ChangeClaudeApiServerTips">Complies with the Calude protocol and can configure a custom Server.Enter the chat request interface URL and it will automatically match the custom Server.\n\nCalude can be configured with https://api.anthropic.com/v1/ messages or https://api.anthropic.com/</string>
     <string name="ChangeDeepseekApiServerTips">Complies with the DeepSeek protocol and can configure a custom Server.Enter the chat request interface URL and it will automatically match the custom Server.\n\nDeepSeek can be configured with https://api.deepseek.com/v1/chat/completions/ or https://api.deepseek.com/</string>
     <string name="ChangeQwenApiServerTips">OpenAI-compatible protocol. Enter a chat completions base URL and the app appends chat/completions automatically.\n\nDefaults to https://maas.qianwenaiapi.com/compatible-mode/v1/ . The Anthropic-compatible endpoint https://maas.qianwenaiapi.com/apps/anthropic is not supported yet.</string>
+    <string name="ChangeBailianApiKey">Bailian API Key</string>
+    <string name="FindBailianKeyUrl">https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key</string>
+    <string name="ChangeBailianApiServerTips">OpenAI-compatible protocol. Leave it empty to use https://dashscope.aliyuncs.com/compatible-mode/v1/ .\n\nFor your workspace-only domain, replace {workspaceId} in the hint with the ID from the console. It differs per user, so never commit it.</string>
+    <string name="BailianServerPlaceholder">Replace {workspaceId} with your own workspace ID</string>
     <string name="ChangeMoreModel">Show model list</string>
     <string name="DisableTabletMode">Disable tablet mode</string>
     <string name="RenderAdvancedMarkdown">Render Advanced Markdown</string>

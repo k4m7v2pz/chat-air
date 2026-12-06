@@ -1,6 +1,7 @@
 package org.telegram.ui;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -58,6 +59,11 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
     private int apiServerDeepseekRow;
     private int deepseekSectionRow;
 
+    private int bailianHeaderRow;
+    private int apiKeyBailianRow;
+    private int apiServerBailianRow;
+    private int bailianSectionRow;
+
     private int qwenHeaderRow;
     private int apiKeyQwenRow;
     private int apiServerQwenRow;
@@ -96,6 +102,11 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         apiServerQwenRow = rowCount++;
         apiKeyQwenRow = rowCount++;
         qwenSectionRow = rowCount++;
+
+        bailianHeaderRow = rowCount++;
+        apiServerBailianRow = rowCount++;
+        apiKeyBailianRow = rowCount++;
+        bailianSectionRow = rowCount++;
         return super.onFragmentCreate();
     }
 
@@ -174,6 +185,12 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
             } else if (position == apiServerQwenRow){
                 presentFragment(new ChangeQwenApiServerActivity(getResourceProvider()));
                 AndroidUtilities.logEvent("ChangeQwenApiServer", "");
+            } else if (position == apiKeyBailianRow) {
+                presentFragment(new ChangeBailianApiKeyActivity(getResourceProvider()));
+                AndroidUtilities.logEvent("ChangeBailianApiKey", "");
+            } else if (position == apiServerBailianRow){
+                presentFragment(new ChangeBailianApiServerActivity(getResourceProvider()));
+                AndroidUtilities.logEvent("ChangeBailianApiServer", "");
             }
 
         });
@@ -246,6 +263,8 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         headerCell.setText(LocaleController.getString("ApiGroupDeepSeek", R.string.ApiGroupDeepSeek));
                     } else if (position == qwenHeaderRow) {
                         headerCell.setText(LocaleController.getString("ApiGroupQwen", R.string.ApiGroupQwen));
+                    } else if (position == bailianHeaderRow) {
+                        headerCell.setText(LocaleController.getString("ApiGroupBailian", R.string.ApiGroupBailian));
                     }
                     break;
                 }
@@ -271,6 +290,14 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyClaude, false);
                     } else if (position == apiServerDeepseekRow) {
                         bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerDeepseek, true);
+                    } else if (position == apiServerBailianRow) {
+                        String server = UserConfig.getInstance(currentAccount).apiServerBailian;
+                        if (TextUtils.isEmpty(server)) {
+                            server = LocaleController.getString("BailianUsePublicServer", R.string.BailianUsePublicServer);
+                        }
+                        bindServerCell(settingsCell, server, true);
+                    } else if (position == apiKeyBailianRow) {
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyBailian, false);
                     } else if (position == apiServerQwenRow) {
                         bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerQwen, true);
                     } else if (position == apiKeyQwenRow) {
@@ -302,17 +329,18 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         public int getItemViewType(int position) {
             if (position == openAiHeaderRow || position == googleHeaderRow
                     || position == claudeHeaderRow || position == deepseekHeaderRow
-                    || position == qwenHeaderRow) {
+                    || position == qwenHeaderRow || position == bailianHeaderRow) {
                 return VIEW_TYPE_HEADER;
             } else if (position == apiKeyRow || position == apiServerRow
                     || position == apiKeyGoogleRow || position == apiServerGoogleRow
                     || position == apiKeyClaudeRow || position == apiServerClaudeRow
                     || position == apiKeyDeepseekRow || position == apiServerDeepseekRow
-                    || position == apiKeyQwenRow || position == apiServerQwenRow) {
+                    || position == apiKeyQwenRow || position == apiServerQwenRow
+                    || position == apiKeyBailianRow || position == apiServerBailianRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == openAiSectionRow || position == googleSectionRow
                     || position == claudeSectionRow || position == deepseekSectionRow
-                    || position == qwenSectionRow) {
+                    || position == qwenSectionRow || position == bailianSectionRow) {
                 return VIEW_TYPE_SHADOW;
             }
             return VIEW_TYPE_HEADER;

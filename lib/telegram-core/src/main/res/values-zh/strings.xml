@@ -4176,6 +4176,8 @@
     <string name="ApiGroupClaude">Claude</string>
     <string name="ApiGroupDeepSeek">DeepSeek</string>
     <string name="ApiGroupQwen">千问</string>
+    <string name="ApiGroupBailian">百炼（阿里云）</string>
+    <string name="BailianUsePublicServer">公用域名（未填专属域名）</string>
     <string name="ApiServerSetting">API 服务器设置</string>
     <string name="ApiKey">API 密钥</string>
     <string name="ApiKeyTips">点击更改 API 密钥</string>
@@ -4223,6 +4225,10 @@
     <string name="ChangeQwenApiKey">千问 API 密钥</string>
     <string name="FindQwenKeyUrl">https://platform.qianwenai.com/home/api-keys</string>
     <string name="ChangeQwenApiServerTips">走 OpenAI 兼容协议，填对话请求的基础地址即可，App 会自动补 chat/completions。\n\n默认 https://maas.qianwenaiapi.com/compatible-mode/v1/ 。千问的 Anthropic 兼容入口 https://maas.qianwenaiapi.com/apps/anthropic 暂不支持。</string>
+    <string name="ChangeBailianApiKey">百炼 API 密钥</string>
+    <string name="FindBailianKeyUrl">https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key</string>
+    <string name="ChangeBailianApiServerTips">走 OpenAI 兼容协议。留空就用阿里云公用域名 https://dashscope.aliyuncs.com/compatible-mode/v1/ ，key 一填即可用。\n\n想用业务空间专属域名，就把灰字里的 {workspaceId} 换成控制台给你的那串，例如 https://ws-xxxx.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/ 。这串是每个人都不一样的，别提交到公开仓库。\n\nAnthropic 兼容入口（.../apps/anthropic）暂不支持。</string>
+    <string name="BailianServerPlaceholder">请把 {workspaceId} 换成你自己的业务空间 ID</string>
     <string name="ChangeMoreModel">显示模型列表</string>
     <string name="DisableTabletMode">禁用平板模式</string>
     <string name="TapOnThePencil">点击铅笔开始新的聊天</string>

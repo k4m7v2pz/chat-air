@@ -10,5 +10,6 @@ public enum LLMType {
  anthropic,
  deepseek,
  qwen,
+ bailian,
  unKnow,
 }

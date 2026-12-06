@@ -119,6 +119,10 @@ public class UserConfig extends BaseController {
     public final static String defaultApiServerClaude = "https://api.claude.ai/";
     public final static String defaultApiServerDeepseek = "https://api.deepseek.com/";
     public final static String defaultApiServerQwen = "https://maas.qianwenaiapi.com/compatible-mode/v1/";
+    // 百炼：默认留空，用户填自己的业务空间专属域名；留空时回落到公用域名
+    public final static String defaultApiServerBailian = "";
+    public final static String fallbackApiServerBailian = "https://dashscope.aliyuncs.com/compatible-mode/v1/";
+    public final static String bailianApiServerTemplate = "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/";
 
     public int aiModel = defaultAiModel;
     public double temperature = defaultTemperature;
@@ -145,6 +149,9 @@ public class UserConfig extends BaseController {
 
     public String apiKeyQwen;
     public String apiServerQwen = defaultApiServerQwen;
+
+    public String apiKeyBailian;
+    public String apiServerBailian = defaultApiServerBailian;
 
     public boolean streamResponses = defaultStreamResponses;
     public boolean renderMarkdown = defaultRenderMarkdown;
@@ -297,6 +304,8 @@ public class UserConfig extends BaseController {
                         editor.putString("apiServerDeepseek", apiServerDeepseek);
                         editor.putString("apiKeyQwen", apiKeyQwen);
                         editor.putString("apiServerQwen", apiServerQwen);
+                        editor.putString("apiKeyBailian", apiKeyBailian);
+                        editor.putString("apiServerBailian", apiServerBailian);
                         editor.putBoolean("streamResponses", streamResponses);
                         editor.putBoolean("renderMarkdown", renderMarkdown);
                         editor.putBoolean("autoHideKeyboard", autoHideKeyboard);
@@ -532,6 +541,9 @@ public class UserConfig extends BaseController {
 
                 apiKeyQwen = preferences.getString("apiKeyQwen", "");
                 apiServerQwen = preferences.getString("apiServerQwen", defaultApiServerQwen);
+
+                apiKeyBailian = preferences.getString("apiKeyBailian", "");
+                apiServerBailian = preferences.getString("apiServerBailian", defaultApiServerBailian);
             }
 
             configLoaded = true;
@@ -581,6 +593,7 @@ public class UserConfig extends BaseController {
         initClaude();
         initDeepseek();
         initQwen();
+        initBailian();
         aiModelList.put(0, new AiModelBean(LocaleController.getString("CustomModel", R.string.CustomModel), "custom Model", true));
 
     }
@@ -668,6 +681,14 @@ public class UserConfig extends BaseController {
         aiModelList.put(502, new AiModelBean("DeepSeek reasoner", "deepseek-reasoner",
                 true));
 
+    }
+
+    public void initBailian() {
+        if (aiModelList == null) return;
+        aiModelList.put(701, new AiModelBean("Qwen4 Max (百炼)", "qwen4-max", true));
+        aiModelList.put(702, new AiModelBean("Qwen3.8 Max (百炼)", "qwen3.8-max", true));
+        aiModelList.put(703, new AiModelBean("Qwen3.8 Flash (百炼)", "qwen3.8-flash", true));
+        aiModelList.put(704, new AiModelBean("Qwen Plus (百炼)", "qwen-plus", true));
     }
 
     public void initQwen() {
@@ -791,6 +812,17 @@ public class UserConfig extends BaseController {
         return isClaudeProVision;
 
     }
+    public String getApiServerBailian() {
+        return TextUtils.isEmpty(apiServerBailian) ? fallbackApiServerBailian : apiServerBailian;
+    }
+
+    public boolean isDefaultBailian() {
+
+        int aiModel = UserConfig.getInstance(currentAccount).aiModel;
+        return UserConfig.getInstance(currentAccount).isJudgeByModelBailian(aiModel);
+
+    }
+
     public boolean isDefaultQwen() {
 
         int aiModel = UserConfig.getInstance(currentAccount).aiModel;
@@ -884,6 +916,16 @@ public class UserConfig extends BaseController {
         if (aiModel == 906) return true;
         if (aiModel == 907) return true;
         if (aiModel == 908) return true;
+
+        return false;
+    }
+
+    public static boolean isJudgeByModelBailian(int aiModel) {
+
+        if (aiModel == 701) return true;
+        if (aiModel == 702) return true;
+        if (aiModel == 703) return true;
+        if (aiModel == 704) return true;
 
         return false;
     }
@@ -1070,6 +1112,13 @@ public class UserConfig extends BaseController {
                 || aiModel == 602
                 || aiModel == 603
                 || aiModel == 604
+        ) return false;
+
+        // 百炼
+        if (aiModel == 701
+                || aiModel == 702
+                || aiModel == 703
+                || aiModel == 704
         ) return false;
 
         // Custom model
@@ -1271,6 +1320,8 @@ public class UserConfig extends BaseController {
             apiServerDeepseek = defaultApiServerDeepseek;
             apiKeyQwen = "";
             apiServerQwen = defaultApiServerQwen;
+            apiKeyBailian = "";
+            apiServerBailian = defaultApiServerBailian;
         }
 
         if (!hasActivated) {

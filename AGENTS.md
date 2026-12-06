@@ -66,6 +66,7 @@ Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theok
 - 本地长期记忆：`lib/telegram-core/src/main/java/org/telegram/chatair/ChatAirMemory.java`（SharedPreferences `air_memory.xml`）
 - **自有代码统一放 `org.telegram.chatair` 包**：目前只有 `ChatAirMemory`，以后新增的工具协议、提示词模板等也放这里，与上游 `org.telegram.*` 代码分开，方便溯源和同步上游
 - 服务商接入（每个服务商 = 一组 key + server + 模型号段 + LLMType）：新增一家要同时改 `UserConfig`（默认地址/字段/存取/`initXxx` 模型列表/`isJudgeByModelXxx`）、`NotificationCenter`（updateXxxApiKey/Server）、`SendMessagesHelper`（观察者、初始切换、`sendMessageXxx`、`switch` 分支）、`ServerSettingActivity`、两个 `ChangeXxxApiKey/ServerActivity`、`lib/openai-service` 的 `LLMType` 与 `OpenAiService.switchXxx`。现有号段：OpenAI 1-30、Gemini 8xx、Claude 9xx、DeepSeek 5xx、千问 6xx。
+- 百炼（阿里云）也走 OpenAI 兼容，`LLMType.bailian`，模型号段 7xx。服务器地址默认**留空**，运行时由 `UserConfig.getApiServerBailian()` 回落到公用域名 `https://dashscope.aliyuncs.com/compatible-mode/v1/`；用户填业务空间专属域名 `https://{workspaceId}.{region}.maas.aliyuncs.com/compatible-mode/v1/` 则优先用填的。`{workspaceId}`（形如 `ws-oyn9d32iuza1973z`）是每人不同的空间 ID，属于半敏感信息，**只放 App 设置或 `secrets/`，绝不进仓库、文档、提交信息**。Anthropic 兼容入口 `.../apps/anthropic` 同样未接入。
 - 千问（Qwen）走 OpenAI 兼容：默认地址 `https://maas.qianwenaiapi.com/compatible-mode/v1/`，`LLMType.qwen` 在 `processPrefixUrl` 里与 `openAi`/`deepseek` 同样处理，自动补 `chat/completions/`。**未接入**千问的 Anthropic 兼容入口 `https://maas.qianwenaiapi.com/apps/anthropic`（要用得另接 anthropic 协议分支）；key 申请页 `https://platform.qianwenai.com/home/api-keys`。
 - 模型接口层：`lib/openai-api/`（`com.theokanning.openai.*` 的 DTO）、`lib/openai-client/`（OkHttp/Retrofit 客户端）、`lib/openai-service/`（OpenAiService 封装）
 

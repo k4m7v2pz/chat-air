@@ -867,6 +867,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             getNotificationCenter().addObserver(SendMessagesHelper.this, NotificationCenter.updateDeepseekApiServer);
             getNotificationCenter().addObserver(SendMessagesHelper.this, NotificationCenter.updateQwenApiKey);
             getNotificationCenter().addObserver(SendMessagesHelper.this, NotificationCenter.updateQwenApiServer);
+            getNotificationCenter().addObserver(SendMessagesHelper.this, NotificationCenter.updateBailianApiKey);
+            getNotificationCenter().addObserver(SendMessagesHelper.this, NotificationCenter.updateBailianApiServer);
 
             if (BuildVars.IS_CHAT_AIR) {
                 //初始化openAi
@@ -878,6 +880,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         = UserConfig.getInstance(currentAccount).isDefaultDeepseek();
                 boolean isQwen
                         = UserConfig.getInstance(currentAccount).isDefaultQwen();
+                boolean isBailian
+                        = UserConfig.getInstance(currentAccount).isDefaultBailian();
 
                 String token;
                 String apiServer;
@@ -900,6 +904,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     token = UserConfig.getInstance(currentAccount).apiKeyQwen;
                     apiServer = UserConfig.getInstance(currentAccount).apiServerQwen;
                     llmType = LLMType.qwen;
+                } else if(isBailian) {
+                    token = UserConfig.getInstance(currentAccount).apiKeyBailian;
+                    apiServer = UserConfig.getInstance(currentAccount).getApiServerBailian();
+                    llmType = LLMType.bailian;
                 } else {
                     token = UserConfig.getInstance(currentAccount).apiKey;
                     apiServer = UserConfig.getInstance(currentAccount).apiServer;
@@ -1384,6 +1392,16 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             if (openAiService != null) {
                 openAiService.changeMatchTokenQwen(UserConfig.getInstance(currentAccount).apiKeyQwen,
                         UserConfig.getInstance(currentAccount).apiServerQwen);
+            }
+        } else if (id == NotificationCenter.updateBailianApiKey) {
+            if (openAiService != null) {
+                openAiService.changeMatchTokenBailian(UserConfig.getInstance(currentAccount).apiKeyBailian,
+                        UserConfig.getInstance(currentAccount).getApiServerBailian());
+            }
+        } else if (id == NotificationCenter.updateBailianApiServer) {
+            if (openAiService != null) {
+                openAiService.changeMatchServerBailian(UserConfig.getInstance(currentAccount).getApiServerBailian(),
+                        UserConfig.getInstance(currentAccount).apiKeyBailian);
             }
         } else if (id == NotificationCenter.updateQwenApiServer) {
             if (openAiService != null) {
@@ -5965,6 +5983,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
             boolean isDeepseek;
             boolean isQwen;
+            boolean isBailian;
 
             if ((user.flags2 & MessagesController.UPDATE_MASK_CHAT_AIR_PROMPT) != 0
                     && !TextUtils.isEmpty(user.prompt)) {
@@ -5992,6 +6011,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
             isDeepseek = UserConfig.getInstance(currentAccount).isJudgeByModelDeepseek(aiModel);
             isQwen = UserConfig.getInstance(currentAccount).isJudgeByModelQwen(aiModel);
+            isBailian = UserConfig.getInstance(currentAccount).isJudgeByModelBailian(aiModel);
 
             if ((user.flags2 & MessagesController.UPDATE_MASK_CHAT_AIR_AI_TEMPERATURE) != 0
                     && user.flags2 != -1) {
@@ -6017,6 +6037,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         false, msgObj, newMsgObj);
             } else if (isQwen) {
                 sendMessageQwen(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
+                        msgObj, newMsgObj);
+            } else if (isBailian) {
+                sendMessageBailian(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
                         msgObj, newMsgObj);
             } else if (isDeepseek) {
                 sendMessageDeepseek(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
@@ -6736,6 +6759,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 msgObj, newMsgObj, LLMType.openAi);
     }
 
+    private void sendMessageBailian(String aiModelReal, final String prompt, Double temperature,
+                                   int tokenLimit, int aiModel, TLRPC.User user,
+                                   final MessageObject msgObj, TLRPC.Message newMsgObj) {
+        statisticsModel("sendMessageBailian", aiModelReal, aiModel);
+        sendMessageCommon(aiModelReal, prompt, temperature, tokenLimit, aiModel, user,
+                msgObj, newMsgObj, LLMType.bailian);
+    }
+
     private void sendMessageQwen(String aiModelReal, final String prompt, Double temperature,
                                    int tokenLimit, int aiModel, TLRPC.User user,
                                    final MessageObject msgObj, TLRPC.Message newMsgObj) {
@@ -6767,6 +6798,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             case qwen:
                 openAiService.switchQwen(UserConfig.getInstance(currentAccount).apiKeyQwen,
                         UserConfig.getInstance(currentAccount).apiServerQwen);
+                break;
+            case bailian:
+                openAiService.switchBailian(UserConfig.getInstance(currentAccount).apiKeyBailian,
+                        UserConfig.getInstance(currentAccount).getApiServerBailian());
                 break;
         }
 

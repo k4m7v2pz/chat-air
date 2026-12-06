@@ -202,6 +202,22 @@ public class OpenAiService {
         checkLLMServer(url, LLMType.qwen);
     }
 
+    public void switchBailian(String token, String url) {
+
+        checkLLMToken(token, LLMType.bailian);
+        checkLLMServer(url, LLMType.bailian);
+    }
+
+    public void changeMatchTokenBailian(String token, String url) {
+
+        checkMatchToken(token, url, LLMType.bailian);
+    }
+
+    public void changeMatchServerBailian(String url, String token) {
+
+        checkMatchToken(token, url, LLMType.bailian);
+    }
+
     public void changeMatchTokenQwen(String token, String url) {
 
         checkMatchToken(token, url, LLMType.qwen);
@@ -1481,6 +1497,7 @@ public class OpenAiService {
             case openAi:
             case deepseek:
             case qwen:
+            case bailian:
                 tempHashMap = processOpenAIPrefixUrl(url);
                 break;
             case google:
