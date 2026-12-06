@@ -7540,20 +7540,28 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
                 settingsSectionRow2 = rowCount++;
                 chatRow = rowCount++;
-                privacyRow = rowCount++;
+                if (!BuildVars.IS_CHAT_AIR) {
+                    privacyRow = rowCount++;
+                }
                 notificationRow = rowCount++;
                 dataRow = rowCount++;
                 if (!BuildVars.IS_CHAT_AIR) {
                     liteModeRow = rowCount++;
                 }
 //                stickersRow = rowCount++;
-                if (getMessagesController().filtersEnabled || !getMessagesController().dialogFilters.isEmpty()) {
+                if (!BuildVars.IS_CHAT_AIR && (getMessagesController().filtersEnabled || !getMessagesController().dialogFilters.isEmpty())) {
                     filtersRow = rowCount++;
                 }
-                devicesRow = rowCount++;
-                languageRow = rowCount++;
+                if (!BuildVars.IS_CHAT_AIR) {
+                    devicesRow = rowCount++;
+                }
+                if (!BuildVars.IS_CHAT_AIR) {
+                    // chat-air 只做简体中文，留着语言切换只会切出半中半英的界面。
+                    languageRow = rowCount++;
+                }
                 devicesSectionRow = rowCount++;
-                if (!getMessagesController().premiumLocked) {
+                if (!BuildVars.IS_CHAT_AIR && !getMessagesController().premiumLocked) {
+                    // Telegram Premium 是服务器订阅，本地聊天软件没有这回事。
                     premiumRow = rowCount++;
                     premiumSectionsRow = rowCount++;
                 }
