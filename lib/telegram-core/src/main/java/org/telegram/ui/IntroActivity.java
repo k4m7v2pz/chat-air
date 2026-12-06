@@ -1039,7 +1039,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         UserConfig.getInstance(currentAccount).saveConfig(false);
         TLRPC.User dialogUser = new TLRPC.TL_user();
         dialogUser.status = new TLRPC.TL_userStatusOffline();
-        dialogUser.first_name = BuildVars.IS_CHAT_AIR ? "闲聊" : LocaleController.getString("CasualTalk", R.string.CasualTalk);
+        dialogUser.first_name = BuildVars.IS_CHAT_AIR ? "主对话" : LocaleController.getString("CasualTalk", R.string.CasualTalk);
         dialogUser.apply_min_photo = true;
         dialogUser.flags = 33555539;
         dialogUser.id = userId;
