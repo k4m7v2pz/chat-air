@@ -471,6 +471,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int faqRow;
     private int policyRow;
     private int emailRow;
+    private int localAvatarRow;
+    private long pendingAvatarDialogId;
+    private static final int REQUEST_LOCAL_AVATAR = 6113;
     private int helpSectionCell;
     private int debugHeaderRow;
     private int sendLogsRow;
@@ -3352,7 +3355,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == numberRow) {
                 presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER));
             } else if (position == setAvatarRow) {
-                onWriteButtonClick();
+                if (BuildVars.IS_CHAT_AIR) {
+                    startLocalAvatarPicker(getDialogId() != 0 ? getDialogId() : getUserConfig().getClientUserId());
+                } else {
+                    onWriteButtonClick();
+                }
+            } else if (position == localAvatarRow) {
+                startLocalAvatarPicker(getDialogId());
             } else if (position == premiumRow) {
                 presentFragment(new PremiumPreviewFragment("settings"));
             } else if (position == titleUsernameRow) {
@@ -7394,6 +7403,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         faqRow = -1;
         policyRow = -1;
         emailRow = -1;
+        localAvatarRow = -1;
         helpSectionCell = -1;
         debugHeaderRow = -1;
         sendLogsRow = -1;
@@ -7489,7 +7499,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     setAvatarSectionRow = rowCount++;
                 }
                 numberSectionRow = rowCount++;
-                numberRow = rowCount++;
+                numberRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
                 setUsernameRow = rowCount++;
                 bioRow = rowCount++;
 
@@ -7544,6 +7554,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 versionRow = rowCount++;
             } else if (isChatAirUser) {
 
+                if (BuildVars.IS_CHAT_AIR) {
+                    localAvatarRow = rowCount++;
+                }
                 titleHeaderRow = rowCount++;
                 titleUsernameRow = rowCount++;
                 titleSectionRow = rowCount++;
@@ -7578,6 +7591,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 boolean hasInfo = userInfo != null && !TextUtils.isEmpty(userInfo.about) || user != null && !TextUtils.isEmpty(username);
                 boolean hasPhone = user != null && (!TextUtils.isEmpty(user.phone) || !TextUtils.isEmpty(vcardPhone));
 
+                if (BuildVars.IS_CHAT_AIR) {
+                    localAvatarRow = rowCount++;
+                }
                 infoHeaderRow = rowCount++;
                 if (!isBot && (hasPhone || !hasInfo)) {
                     phoneRow = rowCount++;
@@ -7913,7 +7929,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 avatarsViewPager.initIfEmpty(vectorAvatarThumbDrawable, imageLocation, thumbLocation, reload);
             }
             if (avatarBig == null) {
-                if (vectorAvatar != null) {
+                String localAvatarPath = BuildVars.IS_CHAT_AIR ? org.telegram.chatair.ChatAirAvatars.getPath(userId) : null;
+                if (localAvatarPath != null) {
+                    avatarImage.setImage(ImageLocation.getForPath(localAvatarPath), "50_50", avatarDrawable, user);
+                } else if (vectorAvatar != null) {
                     avatarImage.setImageDrawable(vectorAvatarThumbDrawable);
                 } else if (videoThumbLocation != null && !user.photo.personal) {
                     avatarImage.getImageReceiver().setVideoThumbIsSame(true);
@@ -8343,7 +8362,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 filter = null;
             }
             if (avatarBig == null && !isTopic) {
-                avatarImage.setImage(videoLocation, filter, thumbLocation, "50_50", avatarDrawable, chat);
+                String chatLocalAvatar = BuildVars.IS_CHAT_AIR && chat != null ? org.telegram.chatair.ChatAirAvatars.getPath(-chat.id) : null;
+                if (chatLocalAvatar != null) {
+                    avatarImage.setImage(ImageLocation.getForPath(chatLocalAvatar), "50_50", avatarDrawable, chat);
+                } else {
+                    avatarImage.setImage(videoLocation, filter, thumbLocation, "50_50", avatarDrawable, chat);
+                }
             }
             if (imageLocation != null && (prevLoadedImageLocation == null || imageLocation.photoId != prevLoadedImageLocation.photoId)) {
                 prevLoadedImageLocation = imageLocation;
@@ -9084,8 +9108,39 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private void startLocalAvatarPicker(long dialogId) {
+        if (getParentActivity() == null || dialogId == 0) {
+            return;
+        }
+        pendingAvatarDialogId = dialogId;
+        try {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("image/*");
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(intent, REQUEST_LOCAL_AVATAR);
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+    }
+
     @Override
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQUEST_LOCAL_AVATAR) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                long target = pendingAvatarDialogId != 0 ? pendingAvatarDialogId : getDialogId();
+                if (org.telegram.chatair.ChatAirAvatars.save(getParentActivity(), target, data.getData())) {
+                    if (listView != null) {
+                        listView.invalidateViews();
+                    }
+                    updateProfileData(true);
+                    if (avatarImage != null) {
+                        avatarImage.invalidate();
+                    }
+                }
+            }
+            pendingAvatarDialogId = 0;
+            return;
+        }
         if (imageUpdater != null) {
             imageUpdater.onActivityResult(requestCode, resultCode, data);
         }
@@ -9866,6 +9921,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         textCell.setText(LocaleController.getString("ReportUserLocation", R.string.ReportUserLocation), false);
                         textCell.setColors(null, Theme.key_windowBackgroundWhiteRedText5);
                         textCell.setColors(null, Theme.key_windowBackgroundWhiteRedText5);
+                    } else if (position == localAvatarRow) {
+                        textCell.setText(LocaleController.getString("SetProfilePhoto", R.string.SetProfilePhoto), true);
                     } else if (position == languageRow) {
                         textCell.setTextAndValueAndIcon(LocaleController.getString("Language", R.string.Language), LocaleController.getCurrentLanguageName(), false, R.drawable.msg2_language, false);
                         textCell.setImageLeft(23);
@@ -10118,7 +10175,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         position == versionRow || position == dataRow || position == chatRow ||
                         position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
                         position == faqRow || position == policyRow || position == emailRow || position == sendLogsRow || position == sendLastLogsRow ||
-                        position == clearLogsRow || position == switchBackendRow || position == setAvatarRow ||
+                        position == clearLogsRow || position == switchBackendRow || position == setAvatarRow || position == localAvatarRow ||
                         position == addToGroupButtonRow || position == premiumRow || position == liteModeRow;
             }
             if (holder.itemView instanceof UserCell) {
@@ -10177,7 +10234,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     position == languageRow || position == dataRow || position == chatRow ||
                     position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
                     position == faqRow || position == policyRow || position == emailRow || position == sendLogsRow || position == sendLastLogsRow ||
-                    position == clearLogsRow || position == switchBackendRow || position == setAvatarRow || position == addToGroupButtonRow ||
+                    position == clearLogsRow || position == switchBackendRow || position == setAvatarRow || position == localAvatarRow || position == addToGroupButtonRow ||
                     position == addToContactsRow || position == liteModeRow) {
                 return VIEW_TYPE_TEXT;
             } else if (position == notificationsDividerRow) {

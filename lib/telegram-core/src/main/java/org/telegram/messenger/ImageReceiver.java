@@ -376,6 +376,19 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object parentObject, boolean animationEnabled, int vectorType) {
+        // chat-air：用户自己设置的本地头像优先于 Telegram 头像
+        long localDialogId = org.telegram.chatair.ChatAirAvatars.dialogIdOf(object);
+        if (localDialogId != 0) {
+            String localAvatarPath = org.telegram.chatair.ChatAirAvatars.getPath(localDialogId);
+            if (localAvatarPath != null) {
+                if (parentObject == null) {
+                    parentObject = object;
+                }
+                setUseRoundForThumbDrawable(true);
+                setImage(ImageLocation.getForPath(localAvatarPath), "50_50", null, null, (String) null, parentObject, 0);
+                return;
+            }
+        }
         if (parentObject == null) {
             parentObject = object;
         }

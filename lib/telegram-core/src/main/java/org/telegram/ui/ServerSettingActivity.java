@@ -81,6 +81,9 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
 
     private int rowCount = 0;
 
+    /** Gemini / Claude 两组在 UI 上隐藏（代码保留，说明见 docs/model-providers.md） */
+    public static final boolean SHOW_GEMINI_CLAUDE = false;
+
     @Override
     public boolean onFragmentCreate() {
 
@@ -96,17 +99,28 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         googleModelsRow = -1;   // 在下方 Gemini 组里具体排
         claudeModelsRow = -1;
 
-        googleHeaderRow = rowCount++;
-        apiServerGoogleRow = rowCount++;
-        apiKeyGoogleRow = rowCount++;
-        googleModelsRow = rowCount++;
-        googleSectionRow = rowCount++;
+        if (SHOW_GEMINI_CLAUDE) {
+            googleHeaderRow = rowCount++;
+            apiServerGoogleRow = rowCount++;
+            apiKeyGoogleRow = rowCount++;
+            googleModelsRow = rowCount++;
+            googleSectionRow = rowCount++;
 
-        claudeHeaderRow = rowCount++;
-        apiServerClaudeRow = rowCount++;
-        apiKeyClaudeRow = rowCount++;
-        claudeModelsRow = rowCount++;
-        claudeSectionRow = rowCount++;
+            claudeHeaderRow = rowCount++;
+            apiServerClaudeRow = rowCount++;
+            apiKeyClaudeRow = rowCount++;
+            claudeModelsRow = rowCount++;
+            claudeSectionRow = rowCount++;
+        } else {
+            googleHeaderRow = -1;
+            apiServerGoogleRow = -1;
+            apiKeyGoogleRow = -1;
+            claudeHeaderRow = -1;
+            apiServerClaudeRow = -1;
+            apiKeyClaudeRow = -1;
+            claudeModelsRow = -1;
+            claudeSectionRow = -1;
+        }
 
         deepseekHeaderRow = rowCount++;
         apiServerDeepseekRow = rowCount++;
