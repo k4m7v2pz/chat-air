@@ -4185,6 +4185,9 @@
     <string name="AiModelListLoading">正在从服务器获取模型列表…</string>
     <string name="AiModelListFailed">获取失败：</string>
     <string name="AiModelListEmpty">服务器没返回任何模型，先填好密钥再试</string>
+    <string name="AiModelRename">重命名</string>
+    <string name="AiModelDelete">删除</string>
+    <string name="AiModelRenameHint">只改显示名，发给服务端的模型名不变</string>
     <string name="ApiServerSetting">API 服务器设置</string>
     <string name="ApiKey">API 密钥</string>
     <string name="ApiKeyTips">点击更改 API 密钥</string>

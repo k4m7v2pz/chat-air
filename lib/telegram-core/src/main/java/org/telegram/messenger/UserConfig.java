@@ -590,7 +590,9 @@ public class UserConfig extends BaseController {
                 "GPT-4o (Picture model)", false));
 //        initOpenrouter();
         initGoogle();
+        loadExtraModels("Google", 1401);
         initClaude();
+        loadExtraModels("Claude", 1501);
         initDeepseek();
         initQwen();
         initBailian();
@@ -600,6 +602,10 @@ public class UserConfig extends BaseController {
         loadExtraModels("Bailian", 1301);
         aiModelList.put(0, new AiModelBean(LocaleController.getString("CustomModel", R.string.CustomModel), "custom Model", true));
 
+        // 曾经选中的模型可能已经不存在（比如被删掉的内置项），回落到自定义模型，避免空模型名发请求
+        if (aiModel != 0 && !aiModelList.containsKey(aiModel)) {
+            aiModel = 0;
+        }
     }
 
     //https://openrouter.ai/docs
@@ -678,25 +684,33 @@ public class UserConfig extends BaseController {
                 false));
     }
 
+    /**
+     * DeepSeek 不再内置任何模型名：型号变得太快，写死在 UI 里必然过期。
+     * 用户在「API 服务器设置 → DeepSeek → 模型列表」里从 /models 拉取或手输自定义模型。
+     */
     public void initDeepseek() {
-        if (aiModelList == null) return;
-        aiModelList.put(501, new AiModelBean("DeepSeek V4.1 Flash", "deepseek-flash",
-                true));
-        aiModelList.put(502, new AiModelBean("DeepSeek V4 Pro", "deepseek-v4-pro",
-                true));
-
+        // 故意留空，保持调用点结构不变
     }
 
     /** 用户在界面上从服务商 /models 拉取并勾选的模型，按号段并进模型列表 */
     private void loadExtraModels(String key, int baseId) {
         String raw = getPreferences().getString("extraModels" + key, "");
         if (TextUtils.isEmpty(raw)) return;
-        String[] names = raw.split("\n");
+        String[] lines = raw.split("\n");
         int index = 0;
-        for (String name : names) {
-            if (TextUtils.isEmpty(name)) continue;
+        for (String line : lines) {
+            if (TextUtils.isEmpty(line)) continue;
             if (index >= 90) break;
-            aiModelList.put(baseId + index, new AiModelBean(name, name, true));
+            String id = line;
+            String alias = "";
+            int tab = line.indexOf('\t');
+            if (tab >= 0) {
+                id = line.substring(0, tab);
+                alias = line.substring(tab + 1);
+            }
+            if (TextUtils.isEmpty(id)) continue;
+            // 显示名用别名（有则用），发给服务端的永远是 id
+            aiModelList.put(baseId + index, new AiModelBean(TextUtils.isEmpty(alias) ? id : alias, id, true));
             index++;
         }
     }
@@ -935,6 +949,7 @@ public class UserConfig extends BaseController {
 
     public boolean isJudgeByModelClaude(int aiModel) {
 
+        if (aiModel >= 1501 && aiModel <= 1590) return true;
         if (aiModel == 901) return true;
         if (aiModel == 902) return true;
         if (aiModel == 903) return true;
@@ -998,6 +1013,7 @@ public class UserConfig extends BaseController {
 
     public boolean isJudgeByModelGemini(int aiModel) {
 
+        if (aiModel >= 1401 && aiModel <= 1490) return true;
         if (aiModel == 801) return true;
         if (aiModel == 802) return true;
         if (aiModel == 803) return true;

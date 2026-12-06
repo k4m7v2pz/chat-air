@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
+import org.telegram.chatair.AiModelFetcher;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
@@ -90,17 +91,19 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         apiKeyRow = rowCount++;
         openAiModelsRow = rowCount++;
         openAiSectionRow = rowCount++;
-        googleModelsRow = -1;
+        googleModelsRow = -1;   // 在下方 Gemini 组里具体排
         claudeModelsRow = -1;
 
         googleHeaderRow = rowCount++;
         apiServerGoogleRow = rowCount++;
         apiKeyGoogleRow = rowCount++;
+        googleModelsRow = rowCount++;
         googleSectionRow = rowCount++;
 
         claudeHeaderRow = rowCount++;
         apiServerClaudeRow = rowCount++;
         apiKeyClaudeRow = rowCount++;
+        claudeModelsRow = rowCount++;
         claudeSectionRow = rowCount++;
 
         deepseekHeaderRow = rowCount++;
@@ -207,19 +210,33 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
             } else if (position == openAiModelsRow) {
                 presentFragment(new AiModelListActivity("OpenAi",
                         UserConfig.getInstance(currentAccount).apiKey,
-                        UserConfig.getInstance(currentAccount).apiServer));
+                        UserConfig.getInstance(currentAccount).apiServer,
+                        AiModelFetcher.PROTOCOL_OPENAI));
+            } else if (position == googleModelsRow) {
+                presentFragment(new AiModelListActivity("Google",
+                        UserConfig.getInstance(currentAccount).apiKeyGoogle,
+                        UserConfig.getInstance(currentAccount).apiServerGoogle,
+                        AiModelFetcher.PROTOCOL_GEMINI));
+            } else if (position == claudeModelsRow) {
+                presentFragment(new AiModelListActivity("Claude",
+                        UserConfig.getInstance(currentAccount).apiKeyClaude,
+                        UserConfig.getInstance(currentAccount).apiServerClaude,
+                        AiModelFetcher.PROTOCOL_ANTHROPIC));
             } else if (position == deepseekModelsRow) {
                 presentFragment(new AiModelListActivity("Deepseek",
                         UserConfig.getInstance(currentAccount).apiKeyDeepseek,
-                        UserConfig.getInstance(currentAccount).apiServerDeepseek));
+                        UserConfig.getInstance(currentAccount).apiServerDeepseek,
+                        AiModelFetcher.PROTOCOL_OPENAI));
             } else if (position == qwenModelsRow) {
                 presentFragment(new AiModelListActivity("Qwen",
                         UserConfig.getInstance(currentAccount).apiKeyQwen,
-                        UserConfig.getInstance(currentAccount).apiServerQwen));
+                        UserConfig.getInstance(currentAccount).apiServerQwen,
+                        AiModelFetcher.PROTOCOL_OPENAI));
             } else if (position == bailianModelsRow) {
                 presentFragment(new AiModelListActivity("Bailian",
                         UserConfig.getInstance(currentAccount).apiKeyBailian,
-                        UserConfig.getInstance(currentAccount).getApiServerBailian()));
+                        UserConfig.getInstance(currentAccount).getApiServerBailian(),
+                        AiModelFetcher.PROTOCOL_OPENAI));
             }
 
         });
@@ -321,6 +338,10 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerDeepseek, true);
                     } else if (position == openAiModelsRow) {
                         bindModelsCell(settingsCell, "OpenAi");
+                    } else if (position == googleModelsRow) {
+                        bindModelsCell(settingsCell, "Google");
+                    } else if (position == claudeModelsRow) {
+                        bindModelsCell(settingsCell, "Claude");
                     } else if (position == deepseekModelsRow) {
                         bindModelsCell(settingsCell, "Deepseek");
                     } else if (position == qwenModelsRow) {
@@ -387,7 +408,8 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                     || position == apiKeyDeepseekRow || position == apiServerDeepseekRow
                     || position == apiKeyQwenRow || position == apiServerQwenRow
                     || position == apiKeyBailianRow || position == apiServerBailianRow
-                    || position == openAiModelsRow || position == deepseekModelsRow
+                    || position == openAiModelsRow || position == googleModelsRow
+                    || position == claudeModelsRow || position == deepseekModelsRow
                     || position == qwenModelsRow || position == bailianModelsRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == openAiSectionRow || position == googleSectionRow

@@ -3575,6 +3575,9 @@
     <string name="AiModelListLoading">Fetching model list…</string>
     <string name="AiModelListFailed">Fetch failed: </string>
     <string name="AiModelListEmpty">Server returned no models. Fill the API key first.</string>
+    <string name="AiModelRename">Rename</string>
+    <string name="AiModelDelete">Delete</string>
+    <string name="AiModelRenameHint">Display name only; the model id sent to the server stays the same</string>
     <string name="ApiServerSetting">API Server Settings</string>
     <string name="ApiKey">API Key</string>
     <string name="ApiKeyGoogle">Gemini API Key</string>
