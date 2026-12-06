@@ -348,7 +348,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
             items.add(new Item(12, LocaleController.getString("PeopleNearby", R.string.PeopleNearby), peopleNearbyIcon));
         }
         if (!BuildVars.IS_CHAT_AIR) items.add(new Item(11, LocaleController.getString("SavedMessages", R.string.SavedMessages), savedIcon));
-        if (!BuildVars.IS_CHAT_AIR || BuildVars.DEBUG_VERSION) items.add(new Item(8, LocaleController.getString("Settings", R.string.Settings), settingsIcon));
+        items.add(new Item(8, LocaleController.getString("Settings", R.string.Settings), settingsIcon));
 
         //设置界面
         if (BuildVars.IS_CHAT_AIR) {
