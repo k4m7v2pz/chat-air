@@ -972,6 +972,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
 
     private final static int OPTION_RENDER_CHAT = 52;
     private final static int OPTION_SEND_NOW = 100;
+    private final static int OPTION_SAVE_PROMPT = 101;
     private final static int OPTION_EDIT_SCHEDULE_TIME = 102;
     private final static int OPTION_SPEED_PROMO = 103;
     private final static int OPTION_OPEN_PROFILE = 104;
@@ -1252,6 +1253,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
     };
 
     private final static int copy = 10;
+    private final static int save_prompt = 41;
     private final static int forward = 11;
     private final static int delete = 12;
     private final static int chat_enc_timer = 13;
@@ -2887,6 +2889,19 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                         clearSelectionMode();
                     } else {
                         openCopy();
+                    }
+                } else if (id == save_prompt) {
+                    String text = collectSelectedText();
+                    if (!TextUtils.isEmpty(text)) {
+                        boolean saved = org.telegram.chatair.ChatAirPrompts.save(null, text.toString());
+                        clearSelectionMode();
+                        if (getParentActivity() != null) {
+                            android.widget.Toast.makeText(getParentActivity(),
+                                    saved ? "已存到提示词抽屉" : "保存失败",
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        clearSelectionMode();
                     }
                 } else if(id == share) {
                     openShare();
@@ -7620,6 +7635,9 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
             actionModeViews.add(actionMode.addItemWithWidth(copy, R.drawable.msg_copy, AndroidUtilities.dp(54), LocaleController.getString("Copy", R.string.Copy)));
             if (!BuildVars.IS_CHAT_AIR) actionModeViews.add(actionMode.addItemWithWidth(forward, R.drawable.msg_forward, AndroidUtilities.dp(54), LocaleController.getString("Forward", R.string.Forward)));
             if (BuildVars.IS_CHAT_AIR) actionModeViews.add(actionMode.addItemWithWidth(share, R.drawable.share, AndroidUtilities.dp(54), LocaleController.getString("Share", R.string.Share)));
+            if (BuildVars.IS_CHAT_AIR) actionModeViews.add(actionMode.addItemWithWidth(save_prompt, R.drawable.list_reorder, AndroidUtilities.dp(54), LocaleController.getString("SaveToPromptDrawer", R.string.SaveToPromptDrawer)));
+            if (BuildVars.IS_CHAT_AIR) android.util.Log.e("CHATAIR", "save_prompt item added");
+
             actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, AndroidUtilities.dp(54), LocaleController.getString("Delete", R.string.Delete)));
         } else {
             actionModeViews.add(actionMode.addItemWithWidth(edit, R.drawable.msg_edit, AndroidUtilities.dp(54), LocaleController.getString("Edit", R.string.Edit)));
@@ -7630,6 +7648,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
         if (!BuildVars.IS_CHAT_AIR) actionMode.getItem(edit).setVisibility(canEditMessagesCount == 1 && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() == 1 ? View.VISIBLE : View.GONE);
         actionMode.getItem(copy).setVisibility(!getMessagesController().isChatNoForwards(currentChat) && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
         if (BuildVars.IS_CHAT_AIR) actionMode.getItem(share).setVisibility(!getMessagesController().isChatNoForwards(currentChat) && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
+        if (BuildVars.IS_CHAT_AIR) actionMode.getItem(save_prompt).setVisibility(selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
         actionMode.getItem(star).setVisibility(selectedMessagesCanStarIds[0].size() + selectedMessagesCanStarIds[1].size() != 0 ? View.VISIBLE : View.GONE);
         actionMode.getItem(delete).setVisibility(cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
     }
@@ -9322,6 +9341,33 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
         DialogsActivity fragment = new DialogsActivity(args);
         fragment.setDelegate(ChatActivity.this);
         presentFragment(fragment);
+    }
+
+    /** 把当前选中的可复制消息拼成一段文本，供复制 / 存到提示词抽屉共用。 */
+    private String collectSelectedText() {
+        SpannableStringBuilder str = new SpannableStringBuilder();
+        long previousUid = 0;
+        for (int a = 1; a >= 0; a--) {
+            ArrayList<Integer> ids = new ArrayList<>();
+            for (int b = 0; b < selectedMessagesCanCopyIds[a].size(); b++) {
+                ids.add(selectedMessagesCanCopyIds[a].keyAt(b));
+            }
+            if (currentEncryptedChat == null) {
+                Collections.sort(ids);
+            } else {
+                Collections.sort(ids, Collections.reverseOrder());
+            }
+            for (int b = 0; b < ids.size(); b++) {
+                Integer messageId = ids.get(b);
+                MessageObject messageObject = selectedMessagesCanCopyIds[a].get(messageId);
+                if (str.length() != 0) {
+                    str.append("\n\n");
+                }
+                str.append(getMessageContent(messageObject, previousUid, false));
+                previousUid = messageObject.getFromChatId();
+            }
+        }
+        return str.toString();
     }
 
     private void openCopy() {
@@ -14596,6 +14642,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 ActionBarMenuItem editItem = actionBar.createActionMode().getItem(edit);
                 ActionBarMenuItem forwardItem = actionBar.createActionMode().getItem(forward);
                 ActionBarMenuItem deleteItem = actionBar.createActionMode().getItem(delete);
+                ActionBarMenuItem savePromptItem = BuildVars.IS_CHAT_AIR ? actionBar.createActionMode().getItem(save_prompt) : null;
 
                 createBottomMessagesActionButtons();
                 boolean noforwards = getMessagesController().isChatNoForwards(currentChat) || hasSelectedNoforwardsMessage();
@@ -14665,6 +14712,9 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 }
                 if (shareItem != null) {
                     shareItem.setVisibility(!noforwards && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
+                }
+                if (savePromptItem != null) {
+                    savePromptItem.setVisibility(selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
                 }
                 if (starItem != null) {
                     starVisible = starItem.getVisibility();
@@ -24239,6 +24289,16 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 }
             }
 
+            if (BuildVars.IS_CHAT_AIR && type != -2 && selectedObject != null && optionsView == null) {
+                // 长按消息多一个「存到提示词抽屉」：把这条正文抓下来当提示词存着
+                CharSequence body = getMessageContent(selectedObject, 0, false);
+                if (!TextUtils.isEmpty(body)) {
+                    items.add(0, "存到提示词抽屉");
+                    options.add(0, OPTION_SAVE_PROMPT);
+                    icons.add(0, R.drawable.list_reorder);
+                }
+            }
+
             if (options.isEmpty() && optionsView == null) {
                 return false;
             }
@@ -25826,6 +25886,18 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 DialogsActivity fragment = new DialogsActivity(args);
                 fragment.setDelegate(this);
                 presentFragment(fragment);
+                break;
+            }
+            case OPTION_SAVE_PROMPT: {
+                CharSequence body = selectedObject == null ? null : getMessageContent(selectedObject, 0, false);
+                if (!TextUtils.isEmpty(body)) {
+                    boolean saved = org.telegram.chatair.ChatAirPrompts.save(null, body.toString());
+                    if (getParentActivity() != null) {
+                        android.widget.Toast.makeText(getParentActivity(),
+                                saved ? "已存到提示词抽屉" : "保存失败",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                }
                 break;
             }
             case OPTION_COPY: {

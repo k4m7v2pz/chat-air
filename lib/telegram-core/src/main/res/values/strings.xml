@@ -3632,8 +3632,8 @@
     <string name="ChangeCustomModel">Change Custom Model</string>
     <string name="CasualTalk">Casual Talk</string>
     <string name="promptListHeaderRow">Prompts</string>
-    <string name="Prompts">Prompts</string>
-    <string name="ModifyPrompts">Modify prompts</string>
+    <string name="Prompts">Prompt drawer</string>
+    <string name="ModifyPrompts">Chat settings</string>
     <string name="AddPrompt">Add Prompt</string>
     <string name="PromptCreateNew">New prompt</string>
     <string name="PromptImportFromClipboard">Import from clipboard</string>
@@ -6572,4 +6572,5 @@
     <string name="AccDescrLiteBatteryLevelAnnounce">%s%%</string>
     <string name="AccDescrRateTranscriptionUp">Rate up</string>
     <string name="AccDescrRateTranscriptionDown">Rate down</string>
+    <string name="SaveToPromptDrawer">Save to prompt drawer</string>
 </resources>

@@ -158,30 +158,36 @@ class ChangeCustomModelActivity extends BaseFragment {
                 Theme.getColor(Theme.key_featuredStickers_addButtonPressed)));
 
         moreModelTextView.setOnClickListener(view -> {
-
-            openAiService.baseCompletion(openAiService.listModels,
-                    new OpenAiService.CompletionCallBack<OpenAiResponse<Model>>() {
-                        @Override
-                        public void onSuccess(Object o) {
-
-                            if (o instanceof OpenAiResponse) {
-                                showModel(((OpenAiResponse<Model>) o).data);
-                            }
-                        }
-
-                        @Override
-                        public void onError(OpenAiHttpException error, Throwable throwable) {
-
-                            AndroidUtilities.runOnUIThread(() -> {
-                                String info = SendMessagesHelper.formatError(throwable);
-                                getNotificationCenter().postNotificationName(NotificationCenter.showAlert,
-                                        AlertsCreator.TYPE_ALERT_ERROR, info);
-                            });
-
-                        }
+            // 用当前配置的服务器和密钥去拉列表，不再固定打 api.openai.com
+            final org.telegram.messenger.UserConfig cfg =
+                    org.telegram.messenger.UserConfig.getInstance(currentAccount);
+            new Thread(() -> {
+                org.telegram.chatair.AiModelFetcher.Result result =
+                        org.telegram.chatair.AiModelFetcher.fetch(cfg.apiServer, cfg.apiKey);
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (getParentActivity() == null) {
+                        return;
+                    }
+                    if (result.error != null) {
+                        AlertsCreator.processError("拉不到模型列表：" + result.error, ChangeCustomModelActivity.this);
+                        return;
+                    }
+                    java.util.ArrayList<String> names = new java.util.ArrayList<>(result.models);
+                    if (names.isEmpty()) {
+                        AlertsCreator.processError("这个服务器没返回任何模型", ChangeCustomModelActivity.this);
+                        return;
+                    }
+                    CharSequence[] items = names.toArray(new CharSequence[0]);
+                    AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                    builder.setTitle(LocaleController.getString("AiModelTitle", R.string.AiModelTitle));
+                    builder.setItems(items, (dialog, which) -> {
+                        firstNameField.setText(names.get(which));
+                        firstNameField.setSelection(firstNameField.length());
                     });
-
-
+                    builder.setNegativeButton(LocaleController.getString("Cancel", R.string.Cancel), null);
+                    showDialog(builder.create());
+                });
+            }).start();
         });
 
         linearLayout.addView(moreModelTextView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT,

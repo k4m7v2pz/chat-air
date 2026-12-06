@@ -465,6 +465,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int chatRow;
     private int aiSettingsRow;
     private int promptSettingsRow;
+    private int apiServerSettingsRow;
     private int filtersRow;
     private int liteModeRow;
     private int stickersRow;
@@ -3305,6 +3306,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 presentFragment(new DataSettingsActivity());
             } else if (position == chatRow) {
                 presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
+            } else if (position == apiServerSettingsRow) {
+                presentFragment(new ServerSettingActivity());
             } else if (position == aiSettingsRow) {
                 presentFragment(new AiParametersActivity());
             } else if (position == promptSettingsRow) {
@@ -7426,6 +7429,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         chatRow = -1;
         aiSettingsRow = -1;
         promptSettingsRow = -1;
+        apiServerSettingsRow = -1;
         filtersRow = -1;
         liteModeRow = -1;
         stickersRow = -1;
@@ -7552,6 +7556,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 settingsSectionRow2 = rowCount++;
                 chatRow = rowCount++;
                 if (BuildVars.IS_CHAT_AIR) {
+                    apiServerSettingsRow = rowCount++;
                     aiSettingsRow = rowCount++;
                     promptSettingsRow = rowCount++;
                 }
@@ -10048,10 +10053,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         textCell.setTextAndIcon(LocaleController.getString("DataSettings", R.string.DataSettings), R.drawable.msg2_data, true);
                     } else if (position == chatRow) {
                         textCell.setTextAndIcon(LocaleController.getString("ChatSettings", R.string.ChatSettings), R.drawable.msg2_discussion, aiSettingsRow != -1);
+                    } else if (position == apiServerSettingsRow) {
+                        textCell.setTextAndIcon("API 服务器设置", R.drawable.msg_link, aiSettingsRow != -1);
                     } else if (position == aiSettingsRow) {
                         textCell.setTextAndIcon("全局 AI 参数", R.drawable.msg_bot, promptSettingsRow != -1);
                     } else if (position == promptSettingsRow) {
-                        textCell.setTextAndIcon("提示词", R.drawable.list_reorder, true);
+                        textCell.setTextAndIcon("提示词抽屉", R.drawable.list_reorder, true);
                     } else if (position == filtersRow) {
                         textCell.setTextAndIcon(LocaleController.getString("Filters", R.string.Filters), R.drawable.msg2_folder, true);
                     } else if (position == stickersRow) {
@@ -10292,7 +10299,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 int position = holder.getAdapterPosition();
                 return position == notificationRow || position == numberRow || position == privacyRow ||
                         position == languageRow || position == setUsernameRow || position == bioRow ||
-                        position == versionRow || position == dataRow || position == chatRow || position == aiSettingsRow || position == promptSettingsRow ||
+                        position == versionRow || position == dataRow || position == chatRow || position == apiServerSettingsRow || position == aiSettingsRow || position == promptSettingsRow ||
                         position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
                         position == faqRow || position == policyRow || position == emailRow || position == exportRow || position == sendLogsRow || position == sendLastLogsRow ||
                         position == clearLogsRow || position == switchBackendRow || position == setAvatarRow || position == localAvatarRow ||
@@ -10352,7 +10359,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     position == addMemberRow || position == joinRow || position == unblockRow ||
                     position == sendMessageRow || position == notificationRow || position == privacyRow ||
                     position == languageRow || position == dataRow || position == chatRow ||
-                    position == aiSettingsRow || position == promptSettingsRow ||
+                    position == apiServerSettingsRow || position == aiSettingsRow || position == promptSettingsRow ||
                     position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
                     position == faqRow || position == policyRow || position == emailRow || position == exportRow || position == sendLogsRow || position == sendLastLogsRow ||
                     position == clearLogsRow || position == switchBackendRow || position == setAvatarRow || position == localAvatarRow || position == addToGroupButtonRow ||

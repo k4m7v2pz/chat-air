@@ -4226,8 +4226,8 @@
     <string name="ChangeCustomModel">更改自定义模型</string>
     <string name="CasualTalk">闲聊</string>
     <string name="promptListHeaderRow">提示词</string>
-    <string name="Prompts">提示词</string>
-    <string name="ModifyPrompts">修改提示词</string>
+    <string name="Prompts">提示词抽屉</string>
+    <string name="ModifyPrompts">对话设置</string>
     <string name="AddPrompt">添加提示词</string>
     <string name="PromptCreateNew">新建提示词</string>
     <string name="PromptImportFromClipboard">从剪贴板导入</string>
@@ -4333,4 +4333,5 @@
     <!--Prompt End-->
 
 
+    <string name="SaveToPromptDrawer">存到提示词抽屉</string>
 </resources>

@@ -232,11 +232,6 @@ class ChangeAtomgitApiKeyActivity extends BaseFragment {
 
    private void verifyKey() {
       if (isReq) return;
-      String testModel = ChatAirModels.firstModel(currentAccount, "Atomgit");
-      if (testModel.isEmpty()) {
-          AlertsCreator.showSimpleAlert(this, LocaleController.getString("ValidateNeedModel", R.string.ValidateNeedModel));
-          return;
-      }
       String newFirst;
       if (firstNameField.getText() == null) {
          return;
@@ -248,55 +243,25 @@ class ChangeAtomgitApiKeyActivity extends BaseFragment {
 
       if (TextUtils.isEmpty(newFirst) || checkValue(newFirst)) return;
 
-      openAiService.changeLLMToken(newFirst, LLMType.atomgit);
-
+      // 只验密钥本身：拉一次模型列表就能判断 key 是否有效，不必先选好模型
+      final String key = newFirst;
       isReq = true;
-
-      List<ChatMessage> chatMessageList = new ArrayList<>();
-      ChatMessage sendChatMessage = new ChatMessage();
-      sendChatMessage.setRole(ChatMessageRole.USER.value());
-
-      sendChatMessage.setContent("hi");
-      chatMessageList.add(sendChatMessage);
-
-      ChatCompletionRequest chatCompletionRequest  = ChatCompletionRequest.builder()
-              .model(testModel)
-              .temperature(0.1)
-              .maxTokens(256)
-              .build().setMessages(chatMessageList);
-
-      openAiService.createChatCompletion(chatCompletionRequest, new BaseMessage(),
-              new OpenAiService.ResultCallBack() {
-                 @Override
-                 public void onSuccess(ChatCompletionResult result) {
-                    AndroidUtilities.runOnUIThread(() -> {
-                       isReq = false;
-
-                       AlertsCreator.showSimpleAlert(ChangeAtomgitApiKeyActivity.this,
-                               LocaleController.getString("ValidateSuccess", R.string.ValidateSuccess));
-                    });
-                 }
-
-                 @Override
-                 public void onError(OpenAiHttpException error, Throwable throwable) {
-                    AndroidUtilities.runOnUIThread(() -> {
-                       String errorTx;
-                       isReq = false;
-                       if (error != null) {
-                          errorTx = error.getMessage();
-                       } else {
-                          errorTx = SendMessagesHelper.formatError(throwable);
-                       }
-
-                       AlertsCreator.processError(errorTx, ChangeAtomgitApiKeyActivity.this);
-                    });
-                 }
-
-                 @Override
-                 public void onLoading(boolean isLoading) {
-
-                 }
-              });
+      new Thread(() -> {
+         org.telegram.chatair.AiModelFetcher.Result result =
+                 org.telegram.chatair.AiModelFetcher.fetch(
+                         UserConfig.getInstance(currentAccount).getApiServerAtomgit(), key);
+         AndroidUtilities.runOnUIThread(() -> {
+            isReq = false;
+            if (result.error == null && !result.models.isEmpty()) {
+               AlertsCreator.showSimpleAlert(ChangeAtomgitApiKeyActivity.this,
+                       "密钥可用，能拉到 " + result.models.size() + " 个模型。\n选模型请回上一页点「模型列表」。");
+            } else {
+               AlertsCreator.processError(
+                       result.error == null ? "密钥没通过校验" : result.error,
+                       ChangeAtomgitApiKeyActivity.this);
+            }
+         });
+      }).start();
    }
 
    //检查添加的token格式是否正确参照Headers.checkValue

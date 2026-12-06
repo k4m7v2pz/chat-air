@@ -286,6 +286,15 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         return fragmentView;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 从密钥/模型页返回后要重新绑定，否则这一页还显示「无」
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+    }
+
     private class ListAdapter extends RecyclerListView.SelectionAdapter {
 
         private final Context mContext;

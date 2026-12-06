@@ -353,7 +353,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
         //设置界面
         if (BuildVars.IS_CHAT_AIR) {
             // chat-air 固定中文：抽屉在语言资源加载完成前就可能构建，走资源会漏出英文。
-            items.add(new Item(34, "提示词", promptIcon));
+            items.add(new Item(34, "提示词抽屉", promptIcon));
             items.add(new Item(35, "记忆", promptIcon));
             items.add(new Item(33, "API 服务器设置", apiServerIcon));
             // 对话设置 / 全局 AI 参数 都收进「设置」页，抽屉只留常用入口
