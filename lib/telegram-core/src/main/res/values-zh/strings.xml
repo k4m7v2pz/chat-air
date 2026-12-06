@@ -1865,7 +1865,7 @@
     <string name="EmojiUseDefault">使用系统默认 emoji</string>
     <string name="TelegramVersion">ChatAir Android 客户端 %1$s</string>
     <string name="DebugMenu">调试菜单</string>
-    <string name="DebugSendLogs">发送日志</string>
+    <string name="DebugSendLogs">导出日志</string>
     <string name="DebugClearLogs">清空日志</string>
     <string name="DebugMenuEnableLogs">启用日志</string>
     <string name="DebugMenuDisableLogs">禁用日志</string>
@@ -4171,7 +4171,7 @@
     <string name="TokenText">Token</string>
     <string name="EditChatName">编辑聊天名称</string>
     <string name="GlobalAiParametersHeader">全局AI参数</string>
-    <string name="ApiGroupOpenAI">OpenAI</string>
+    <string name="ApiGroupOpenAI">自定义（OpenAI 兼容）</string>
     <string name="ApiGroupGemini">Gemini</string>
     <string name="ApiGroupClaude">Claude</string>
     <string name="ApiGroupDeepSeek">DeepSeek</string>

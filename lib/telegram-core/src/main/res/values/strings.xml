@@ -3561,7 +3561,7 @@
     <string name="TokenText">Token</string>
     <string name="EditChatName">Edit Chat Name</string>
     <string name="GlobalAiParametersHeader">Global AI Parameters</string>
-    <string name="ApiGroupOpenAI">OpenAI</string>
+    <string name="ApiGroupOpenAI">Custom (OpenAI-compatible)</string>
     <string name="ApiGroupGemini">Gemini</string>
     <string name="ApiGroupClaude">Claude</string>
     <string name="ApiGroupDeepSeek">DeepSeek</string>

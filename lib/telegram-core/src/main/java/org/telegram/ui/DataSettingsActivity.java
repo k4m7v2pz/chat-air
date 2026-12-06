@@ -130,44 +130,83 @@ public class DataSettingsActivity extends BaseFragment {
             }
         }
         usageSection2Row = rowCount++;
-        mediaDownloadSectionRow = rowCount++;
-        mobileRow = rowCount++;
-        wifiRow = rowCount++;
-        roamingRow = rowCount++;
-        resetDownloadRow = rowCount++;
-        mediaDownloadSection2Row = rowCount++;
+        if (BuildVars.IS_CHAT_AIR) {
+            // 本地聊天没有 IM 服务器可自动拉取媒体，这组是空壳
+            mediaDownloadSectionRow = -1;
+            mobileRow = -1;
+            wifiRow = -1;
+            roamingRow = -1;
+            resetDownloadRow = -1;
+            mediaDownloadSection2Row = -1;
+        } else {
+            mediaDownloadSectionRow = rowCount++;
+            mobileRow = rowCount++;
+            wifiRow = rowCount++;
+            roamingRow = rowCount++;
+            resetDownloadRow = rowCount++;
+            mediaDownloadSection2Row = rowCount++;
+        }
 
-        saveToGallerySectionRow = rowCount++;
-        saveToGalleryPeerRow = rowCount++;
-        saveToGalleryGroupsRow = rowCount++;
-        saveToGalleryChannelsRow = rowCount++;
-        saveToGalleryDividerRow = rowCount++;
+        if (BuildVars.IS_CHAT_AIR) {
+            // 本地文字对话不会收到别人发来的图片，存相册这组用不上
+            saveToGallerySectionRow = -1;
+            saveToGalleryPeerRow = -1;
+            saveToGalleryGroupsRow = -1;
+            saveToGalleryChannelsRow = -1;
+            saveToGalleryDividerRow = -1;
+        } else {
+            saveToGallerySectionRow = rowCount++;
+            saveToGalleryPeerRow = rowCount++;
+            saveToGalleryGroupsRow = rowCount++;
+            saveToGalleryChannelsRow = rowCount++;
+            saveToGalleryDividerRow = rowCount++;
+        }
 
 //        autoplayHeaderRow = rowCount++;
 //        autoplayGifsRow = rowCount++;
 //        autoplayVideoRow = rowCount++;
 //        autoplaySectionRow = rowCount++;
-        streamSectionRow = rowCount++;
-        enableStreamRow = rowCount++;
-        if (BuildVars.DEBUG_VERSION) {
+        if (BuildVars.IS_CHAT_AIR) {
+            // 没有在线媒体流，流式播放开关无意义
+            streamSectionRow = -1;
+            enableStreamRow = -1;
+        } else {
+            streamSectionRow = rowCount++;
+            enableStreamRow = rowCount++;
+        }
+        if (BuildVars.DEBUG_VERSION && !BuildVars.IS_CHAT_AIR) {
             enableMkvRow = rowCount++;
             enableAllStreamRow = rowCount++;
         } else {
             enableAllStreamRow = -1;
             enableMkvRow = -1;
         }
-        enableAllStreamInfoRow = rowCount++;
+        enableAllStreamInfoRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
 
         enableCacheStreamRow = -1;//rowCount++;
-        callsSectionRow = rowCount++;
-        useLessDataForCallsRow = rowCount++;
-        quickRepliesRow = rowCount++;
-        callsSection2Row = rowCount++;
+        if (BuildVars.IS_CHAT_AIR) {
+            // 没有通话功能
+            callsSectionRow = -1;
+            useLessDataForCallsRow = -1;
+            quickRepliesRow = -1;
+            callsSection2Row = -1;
+        } else {
+            callsSectionRow = rowCount++;
+            useLessDataForCallsRow = rowCount++;
+            quickRepliesRow = rowCount++;
+            callsSection2Row = rowCount++;
+        }
         proxySectionRow = rowCount++;
         proxyRow = rowCount++;
         proxySection2Row = rowCount++;
-        clearDraftsRow = rowCount++;
-        clearDraftsSectionRow = rowCount++;
+        if (BuildVars.IS_CHAT_AIR) {
+            // 没有云端草稿这回事
+            clearDraftsRow = -1;
+            clearDraftsSectionRow = -1;
+        } else {
+            clearDraftsRow = rowCount++;
+            clearDraftsSectionRow = rowCount++;
+        }
 
         return true;
     }

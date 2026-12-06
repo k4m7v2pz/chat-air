@@ -117,12 +117,20 @@ public class ChatAirAvatars {
                 return false;
             }
 
-            File file = new File(getDir(), dialogId + ".jpg");
+            // 文件名带时间戳：同一路径会被图片缓存当成同一张图，换头像后界面不刷新
+            String oldPath = cache.get(dialogId);
+            File file = new File(getDir(), dialogId + "_" + System.currentTimeMillis() + ".jpg");
             FileOutputStream out = new FileOutputStream(file);
             bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out);
             out.close();
             bitmap.recycle();
 
+            if (oldPath != null) {
+                File old = new File(oldPath);
+                if (!oldPath.equals(file.getAbsolutePath()) && old.exists()) {
+                    old.delete();
+                }
+            }
             cache.put(dialogId, file.getAbsolutePath());
             prefs().edit().putString(String.valueOf(dialogId), file.getAbsolutePath()).apply();
             notifyChanged();

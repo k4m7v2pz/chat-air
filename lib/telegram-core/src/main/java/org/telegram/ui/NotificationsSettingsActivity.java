@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
@@ -146,12 +147,18 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         notificationsSectionRow = rowCount++;
         privateRow = rowCount++;
         groupRow = rowCount++;
-        channelsRow = rowCount++;
+        channelsRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
         notificationsSection2Row = rowCount++;
 
-        callsSectionRow = rowCount++;
-        callsVibrateRow = rowCount++;
-        callsRingtoneRow = rowCount++;
+        if (BuildVars.IS_CHAT_AIR) {
+            callsSectionRow = -1;
+            callsVibrateRow = -1;
+            callsRingtoneRow = -1;
+        } else {
+            callsSectionRow = rowCount++;
+            callsVibrateRow = rowCount++;
+            callsRingtoneRow = rowCount++;
+        }
         eventsSection2Row = rowCount++;
 
         badgeNumberSection = rowCount++;
@@ -173,7 +180,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         callsSection2Row = rowCount++;
 
         eventsSectionRow = rowCount++;
-        contactJoinedRow = rowCount++;
+        contactJoinedRow = BuildVars.IS_CHAT_AIR ? -1 : rowCount++;
         pinnedMessageRow = rowCount++;
         otherSection2Row = rowCount++;
 

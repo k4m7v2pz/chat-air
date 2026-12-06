@@ -356,8 +356,7 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
             items.add(new Item(34, "提示词", promptIcon));
             items.add(new Item(35, "记忆", promptIcon));
             items.add(new Item(33, "API 服务器设置", apiServerIcon));
-            items.add(new Item(32, "全局AI参数", aiIcon));
-            items.add(new Item(30, "对话设置", chatSettingsIcon));
+            // 对话设置 / 全局 AI 参数 都收进「设置」页，抽屉只留常用入口
             items.add(null); // divider
         }
 

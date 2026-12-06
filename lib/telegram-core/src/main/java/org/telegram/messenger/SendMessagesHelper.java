@@ -7041,7 +7041,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                     String errorTx;
                     if (error != null) {
-                        errorTx = error.getMessage();
+                        String friendly = org.telegram.chatair.ChatAirErrors.describe(error);
+                        errorTx = friendly != null ? friendly : error.getMessage();
                     } else {
                         errorTx = formatError(throwable);
                     }
@@ -10939,6 +10940,17 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             response = ((HttpException) throwable).response().toString();
         }
 
-        return throwable.getMessage() + "\n\n" + response + "\n\n" + version;
+        // chat-air：先给中文结论，英文原文只留一小段
+        String friendly = org.telegram.chatair.ChatAirErrors.describe(throwable);
+        String rawText = throwable.getMessage() + (response.isEmpty() ? "" : "\n" + response);
+        String detail = org.telegram.chatair.ChatAirErrors.isInternal(rawText)
+                ? "" : org.telegram.chatair.ChatAirErrors.raw(rawText);
+        StringBuilder sb = new StringBuilder();
+        sb.append(friendly != null ? friendly : "请求失败了。");
+        if (!detail.isEmpty()) {
+            sb.append("\n\n原文：").append(detail);
+        }
+        sb.append("\n\n").append(version);
+        return sb.toString();
     }
 }
