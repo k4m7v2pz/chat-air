@@ -4178,6 +4178,13 @@
     <string name="ApiGroupQwen">千问</string>
     <string name="ApiGroupBailian">百炼（阿里云）</string>
     <string name="BailianUsePublicServer">公用域名（未填专属域名）</string>
+    <string name="AiModelListRow">模型列表</string>
+    <string name="AiModelListEmptyTips">点击从服务器获取</string>
+    <string name="AiModelListCount">已选 %1$d 个</string>
+    <string name="AiModelListTitle">模型列表</string>
+    <string name="AiModelListLoading">正在从服务器获取模型列表…</string>
+    <string name="AiModelListFailed">获取失败：</string>
+    <string name="AiModelListEmpty">服务器没返回任何模型，先填好密钥再试</string>
     <string name="ApiServerSetting">API 服务器设置</string>
     <string name="ApiKey">API 密钥</string>
     <string name="ApiKeyTips">点击更改 API 密钥</string>

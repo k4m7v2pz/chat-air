@@ -550,7 +550,7 @@ public class UserConfig extends BaseController {
         }
     }
 
-    private void initAiModelList() {
+    public void initAiModelList() {
         //根据不同接入方，载入不同的模型
         if (aiModelList != null) {
             aiModelList.clear();
@@ -594,6 +594,10 @@ public class UserConfig extends BaseController {
         initDeepseek();
         initQwen();
         initBailian();
+        loadExtraModels("OpenAi", 1001);
+        loadExtraModels("Deepseek", 1101);
+        loadExtraModels("Qwen", 1201);
+        loadExtraModels("Bailian", 1301);
         aiModelList.put(0, new AiModelBean(LocaleController.getString("CustomModel", R.string.CustomModel), "custom Model", true));
 
     }
@@ -681,6 +685,29 @@ public class UserConfig extends BaseController {
         aiModelList.put(502, new AiModelBean("DeepSeek V4 Pro", "deepseek-v4-pro",
                 true));
 
+    }
+
+    /** 用户在界面上从服务商 /models 拉取并勾选的模型，按号段并进模型列表 */
+    private void loadExtraModels(String key, int baseId) {
+        String raw = getPreferences().getString("extraModels" + key, "");
+        if (TextUtils.isEmpty(raw)) return;
+        String[] names = raw.split("\n");
+        int index = 0;
+        for (String name : names) {
+            if (TextUtils.isEmpty(name)) continue;
+            if (index >= 90) break;
+            aiModelList.put(baseId + index, new AiModelBean(name, name, true));
+            index++;
+        }
+    }
+
+    public String getExtraModels(String key) {
+        return getPreferences().getString("extraModels" + key, "");
+    }
+
+    public void setExtraModels(String key, String value) {
+        getPreferences().edit().putString("extraModels" + key, value).apply();
+        initAiModelList();
     }
 
     public void initBailian() {
@@ -922,6 +949,7 @@ public class UserConfig extends BaseController {
 
     public static boolean isJudgeByModelBailian(int aiModel) {
 
+        if (aiModel >= 1301 && aiModel <= 1390) return true;
         if (aiModel == 701) return true;
         if (aiModel == 702) return true;
         if (aiModel == 703) return true;
@@ -932,6 +960,7 @@ public class UserConfig extends BaseController {
 
     public static boolean isJudgeByModelQwen(int aiModel) {
 
+        if (aiModel >= 1201 && aiModel <= 1290) return true;
         if (aiModel == 601) return true;
         if (aiModel == 602) return true;
         if (aiModel == 603) return true;
@@ -944,6 +973,7 @@ public class UserConfig extends BaseController {
 
         if (aiModel == 501) return true;
         if (aiModel == 502) return true;
+        if (aiModel >= 1101 && aiModel <= 1190) return true;
 
         return false;
     }

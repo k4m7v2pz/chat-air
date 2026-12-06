@@ -59,6 +59,13 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
     private int apiServerDeepseekRow;
     private int deepseekSectionRow;
 
+    private int openAiModelsRow;
+    private int googleModelsRow;   // 占位，Gemini 非 OpenAI 兼容，暂不使用
+    private int claudeModelsRow;   // 占位，Claude 走 anthropic 协议，暂不使用
+    private int deepseekModelsRow;
+    private int qwenModelsRow;
+    private int bailianModelsRow;
+
     private int bailianHeaderRow;
     private int apiKeyBailianRow;
     private int apiServerBailianRow;
@@ -81,7 +88,10 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         openAiHeaderRow = rowCount++;
         apiServerRow = rowCount++;
         apiKeyRow = rowCount++;
+        openAiModelsRow = rowCount++;
         openAiSectionRow = rowCount++;
+        googleModelsRow = -1;
+        claudeModelsRow = -1;
 
         googleHeaderRow = rowCount++;
         apiServerGoogleRow = rowCount++;
@@ -96,16 +106,19 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         deepseekHeaderRow = rowCount++;
         apiServerDeepseekRow = rowCount++;
         apiKeyDeepseekRow = rowCount++;
+        deepseekModelsRow = rowCount++;
         deepseekSectionRow = rowCount++;
 
         qwenHeaderRow = rowCount++;
         apiServerQwenRow = rowCount++;
         apiKeyQwenRow = rowCount++;
+        qwenModelsRow = rowCount++;
         qwenSectionRow = rowCount++;
 
         bailianHeaderRow = rowCount++;
         apiServerBailianRow = rowCount++;
         apiKeyBailianRow = rowCount++;
+        bailianModelsRow = rowCount++;
         bailianSectionRow = rowCount++;
         return super.onFragmentCreate();
     }
@@ -191,6 +204,22 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
             } else if (position == apiServerBailianRow){
                 presentFragment(new ChangeBailianApiServerActivity(getResourceProvider()));
                 AndroidUtilities.logEvent("ChangeBailianApiServer", "");
+            } else if (position == openAiModelsRow) {
+                presentFragment(new AiModelListActivity("OpenAi",
+                        UserConfig.getInstance(currentAccount).apiKey,
+                        UserConfig.getInstance(currentAccount).apiServer));
+            } else if (position == deepseekModelsRow) {
+                presentFragment(new AiModelListActivity("Deepseek",
+                        UserConfig.getInstance(currentAccount).apiKeyDeepseek,
+                        UserConfig.getInstance(currentAccount).apiServerDeepseek));
+            } else if (position == qwenModelsRow) {
+                presentFragment(new AiModelListActivity("Qwen",
+                        UserConfig.getInstance(currentAccount).apiKeyQwen,
+                        UserConfig.getInstance(currentAccount).apiServerQwen));
+            } else if (position == bailianModelsRow) {
+                presentFragment(new AiModelListActivity("Bailian",
+                        UserConfig.getInstance(currentAccount).apiKeyBailian,
+                        UserConfig.getInstance(currentAccount).getApiServerBailian()));
             }
 
         });
@@ -290,6 +319,14 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyClaude, false);
                     } else if (position == apiServerDeepseekRow) {
                         bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerDeepseek, true);
+                    } else if (position == openAiModelsRow) {
+                        bindModelsCell(settingsCell, "OpenAi");
+                    } else if (position == deepseekModelsRow) {
+                        bindModelsCell(settingsCell, "Deepseek");
+                    } else if (position == qwenModelsRow) {
+                        bindModelsCell(settingsCell, "Qwen");
+                    } else if (position == bailianModelsRow) {
+                        bindModelsCell(settingsCell, "Bailian");
                     } else if (position == apiServerBailianRow) {
                         String server = UserConfig.getInstance(currentAccount).apiServerBailian;
                         if (TextUtils.isEmpty(server)) {
@@ -308,6 +345,19 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                     break;
                 }
             }
+        }
+
+        private void bindModelsCell(TextDetailSettingsCell cell, String providerKey) {
+            String raw = UserConfig.getInstance(currentAccount).getExtraModels(providerKey);
+            String value;
+            if (TextUtils.isEmpty(raw)) {
+                value = LocaleController.getString("AiModelListEmptyTips", R.string.AiModelListEmptyTips);
+            } else {
+                value = LocaleController.formatString("AiModelListCount", R.string.AiModelListCount, raw.split("\n").length);
+            }
+            cell.setTextAndValue(LocaleController.getString("AiModelListRow", R.string.AiModelListRow), value, false);
+            cell.getTextView().setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            cell.getValueTextView().setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteValueText));
         }
 
         private void bindKeyCell(TextDetailSettingsCell cell, String key, boolean divider) {
@@ -336,7 +386,9 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                     || position == apiKeyClaudeRow || position == apiServerClaudeRow
                     || position == apiKeyDeepseekRow || position == apiServerDeepseekRow
                     || position == apiKeyQwenRow || position == apiServerQwenRow
-                    || position == apiKeyBailianRow || position == apiServerBailianRow) {
+                    || position == apiKeyBailianRow || position == apiServerBailianRow
+                    || position == openAiModelsRow || position == deepseekModelsRow
+                    || position == qwenModelsRow || position == bailianModelsRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == openAiSectionRow || position == googleSectionRow
                     || position == claudeSectionRow || position == deepseekSectionRow
