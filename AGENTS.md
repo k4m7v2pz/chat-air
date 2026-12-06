@@ -122,6 +122,12 @@ Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theok
 - 语言、常见问题、向我们提问、给我发邮件收进「设置」（`ProfileActivity` 自页面）的「帮助」区。
 - chat-air 下 FAQ 指向本项目仓库、提问指向本项目 issues，不要再用上游 flyun/chatAir 的地址。
 
+## 文档索引
+
+- `docs/model-providers.md`：服务商可见性与协议细节（Gemini/Claude 已隐藏）。
+- `docs/export-import-design.md`：导出/导入的格式选项与待决策项，**实现前先读它**。
+- 模拟器闲置关机：本仓库的 `scripts/emu-start.sh` 只管启动、没有寿命控制；rule-talk 的 `idle-watch.sh` 是那边的实现，交接文档在 `/tmp/handoff-chat-air-emu-idle.md`。
+
 ## 许可证合规（GPL-3.0）
 
 本仓库整体为 GPL-3.0 衍生作品，改动时必须守住这几条：
