@@ -9,3 +9,6 @@ local.properties
 /apps/afat/afat/
 /apps/afat/github/
 /apps/afat/play/
+
+# 本地凭证目录，禁止入库
+secrets/
