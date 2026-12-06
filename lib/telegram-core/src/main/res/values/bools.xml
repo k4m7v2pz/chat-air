@@ -2,4 +2,6 @@
 
 <resources>
     <bool name="useHardwareAcceleration">true</bool>
+    <!-- debug 变体在 apps/*/src/debug 里覆盖为 true，用于显示右上角红色横幅 -->
+    <bool name="showDebugRibbon">false</bool>
 </resources>

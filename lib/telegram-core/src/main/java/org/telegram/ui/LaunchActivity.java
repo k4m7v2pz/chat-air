@@ -97,6 +97,7 @@ import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.chatair.ChatAirMemory;
+import org.telegram.chatair.DebugRibbonView;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
@@ -377,6 +378,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }
         };
         setContentView(frameLayout, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (getResources().getBoolean(R.bool.showDebugRibbon)) {
+            frameLayout.post(() -> {
+                DebugRibbonView ribbon = new DebugRibbonView(this);
+                FrameLayout.LayoutParams ribbonParams = new FrameLayout.LayoutParams(AndroidUtilities.dp(150), AndroidUtilities.dp(150), Gravity.TOP | Gravity.END);
+                frameLayout.addView(ribbon, ribbonParams);
+            });
+        }
         if (Build.VERSION.SDK_INT >= 21) {
             themeSwitchImageView = new ImageView(this);
             themeSwitchImageView.setVisibility(View.GONE);
