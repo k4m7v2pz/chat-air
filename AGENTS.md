@@ -126,7 +126,7 @@ Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theok
 
 - `docs/model-providers.md`：服务商可见性与协议细节（Gemini/Claude 已隐藏）。
 - `docs/export-import-design.md`：导出/导入的格式选项与待决策项，**实现前先读它**。
-- 模拟器闲置关机：本仓库的 `scripts/emu-start.sh` 只管启动、没有寿命控制；rule-talk 的 `idle-watch.sh` 是那边的实现，交接文档在 `/tmp/handoff-chat-air-emu-idle.md`。
+- 模拟器寿命：`scripts/emu-start.sh` 只管启动；`scripts/emu-idle.sh` 是硬 TTL 看门狗（默认 3 小时，装成 LaunchAgent `local.chat-air.emu-idle`，每 10 分钟检查一次）。不做"闲置判定"，因为有 adb 命令在跑就跳过、否则到点 `adb emu kill`。
 
 ## 许可证合规（GPL-3.0）
 
