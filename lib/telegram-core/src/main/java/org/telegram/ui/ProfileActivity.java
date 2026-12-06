@@ -4223,6 +4223,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (avatarBig != null) {
                 return;
             }
+            if (BuildVars.IS_CHAT_AIR) {
+                long avatarTarget = userId != 0 ? userId : -chatId;
+                String localPath = org.telegram.chatair.ChatAirAvatars.getPath(avatarTarget);
+                if (localPath != null) {
+                    showLocalAvatarPreview(localPath);
+                    return;
+                }
+            }
             if (isTopic && !getMessagesController().premiumLocked) {
                 ArrayList<TLRPC.TL_forumTopic> topics = getMessagesController().getTopicsController().getTopics(chatId);
                 if (topics != null) {
@@ -4948,6 +4956,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private void openAvatar() {
         if (listView.getScrollState() == RecyclerView.SCROLL_STATE_DRAGGING) {
             return;
+        }
+        if (BuildVars.IS_CHAT_AIR) {
+            long avatarTarget = userId != 0 ? userId : -chatId;
+            String localPath = org.telegram.chatair.ChatAirAvatars.getPath(avatarTarget);
+            if (localPath != null) {
+                showLocalAvatarPreview(localPath);
+                return;
+            }
         }
         if (userId != 0) {
             TLRPC.User user = getMessagesController().getUser(userId);
@@ -9114,6 +9130,28 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 avatarProgressView.setVisibility(View.INVISIBLE);
             }
         }
+    }
+
+    private void showLocalAvatarPreview(String path) {
+        if (getParentActivity() == null || path == null) {
+            return;
+        }
+        final android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeFile(path);
+        if (bitmap == null) {
+            return;
+        }
+        final android.app.Dialog dialog = new android.app.Dialog(getParentActivity(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        ImageView imageView = new ImageView(getParentActivity());
+        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        imageView.setImageBitmap(bitmap);
+        imageView.setOnClickListener(v -> dialog.dismiss());
+        dialog.setContentView(imageView);
+        dialog.setOnDismissListener(d -> {
+            if (!bitmap.isRecycled()) {
+                bitmap.recycle();
+            }
+        });
+        dialog.show();
     }
 
     private void startExportPicker() {

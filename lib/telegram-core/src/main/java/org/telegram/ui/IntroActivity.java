@@ -1008,7 +1008,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         res.user = user;
 
         user.status = new TLRPC.TL_userStatusOffline();
-        user.first_name = "ChatGPT";
+        user.first_name = BuildVars.IS_CHAT_AIR ? org.telegram.chatair.ChatAirDefaults.SELF_NAME : "ChatGPT";
         user.apply_min_photo = true;
         user.flags = 33555539;
         user.id = 1000;
