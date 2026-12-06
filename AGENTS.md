@@ -105,6 +105,23 @@ Java/Kotlin 的包名必须和目录一一对应，`org.telegram.*`、`com.theok
 - `.gitignore` 用 `/secrets/*` + `!/secrets/README.md` 两条：目录里的真实凭证全部忽略，唯独 `secrets/README.md`（本工作流约定）必须入库，同时也让新克隆的仓库里保留 `secrets/` 目录。改写忽略规则时别退回整目录忽略。
 - 仓库里同样不该出现 `.DS_Store`、`*.log`、`__pycache__/`，已在 `.gitignore`；发现被跟踪的直接 `git rm --cached` 掉。
 
+## 头像（本地）
+
+- 头像纯本地：`org.telegram.chatair.ChatAirAvatars` 把选中图片缩到 ≤720px 存 `filesDir/air_avatars/<dialogId>.jpg`，映射在 `air_avatars` 偏好里。
+- 展示走 `ImageReceiver.setForUserOrChat` 顶部拦截（有本地图就用本地图），聊天列表、聊天页顶部、资料页大头像都吃这一层。
+- 入口是资料页「设置头像」行，自己和 AI 对话都有。
+
+## 服务商可见性
+
+- Gemini / Claude 在 UI 上隐藏，开关 `ServerSettingActivity.SHOW_GEMINI_CLAUDE`；来龙去脉见 `docs/model-providers.md`。
+- 自我资料页的「手机号码」行已去掉（本仓库不绑号），用户名 / 个人简介保留。
+
+## 抽屉与设置页
+
+- 抽屉只放高频入口：设置 / 提示词 / 记忆 / API 服务器设置 / 全局AI参数 / 对话设置。
+- 语言、常见问题、向我们提问、给我发邮件收进「设置」（`ProfileActivity` 自页面）的「帮助」区。
+- chat-air 下 FAQ 指向本项目仓库、提问指向本项目 issues，不要再用上游 flyun/chatAir 的地址。
+
 ## 许可证合规（GPL-3.0）
 
 本仓库整体为 GPL-3.0 衍生作品，改动时必须守住这几条：
