@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// 自有签名：secrets/keystore.properties + secrets/release.keystore（均不入库）。
+// 缺失时回落到仓库里的上游公共测试密钥，保证别人 clone 下来也能编。
+def chatairSecretsFile = rootProject.file('secrets/keystore.properties')
+def chatairSecrets = new Properties()
+if (chatairSecretsFile.exists()) {
+    chatairSecretsFile.withInputStream { chatairSecrets.load(it) }
+}
+def chatairOwnKeystore = new File(chatairSecretsFile.parentFile, chatairSecrets.getProperty('STORE_FILE', 'release.keystore'))
+def chatairUseOwnKeystore = chatairSecretsFile.exists() && chatairOwnKeystore.exists()
+
 repositories {
     mavenCentral()
     google()
@@ -61,17 +71,31 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file("../../lib/telegram-core/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
+            if (chatairUseOwnKeystore) {
+                storeFile chatairOwnKeystore
+                storePassword chatairSecrets.getProperty('STORE_PASSWORD')
+                keyAlias chatairSecrets.getProperty('KEY_ALIAS')
+                keyPassword chatairSecrets.getProperty('KEY_PASSWORD')
+            } else {
+                storeFile file("../../lib/telegram-core/config/release.keystore")
+                storePassword RELEASE_STORE_PASSWORD
+                keyAlias RELEASE_KEY_ALIAS
+                keyPassword RELEASE_KEY_PASSWORD
+            }
         }
 
         release {
-            storeFile file("../../lib/telegram-core/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
+            if (chatairUseOwnKeystore) {
+                storeFile chatairOwnKeystore
+                storePassword chatairSecrets.getProperty('STORE_PASSWORD')
+                keyAlias chatairSecrets.getProperty('KEY_ALIAS')
+                keyPassword chatairSecrets.getProperty('KEY_PASSWORD')
+            } else {
+                storeFile file("../../lib/telegram-core/config/release.keystore")
+                storePassword RELEASE_STORE_PASSWORD
+                keyAlias RELEASE_KEY_ALIAS
+                keyPassword RELEASE_KEY_PASSWORD
+            }
         }
     }
 
