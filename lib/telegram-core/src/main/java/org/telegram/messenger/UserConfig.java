@@ -118,6 +118,7 @@ public class UserConfig extends BaseController {
     public final static String defaultApiServerGoogle = "https://generativelanguage.googleapis.com/";
     public final static String defaultApiServerClaude = "https://api.claude.ai/";
     public final static String defaultApiServerDeepseek = "https://api.deepseek.com/";
+    public final static String defaultApiServerQwen = "https://maas.qianwenaiapi.com/compatible-mode/v1/";
 
     public int aiModel = defaultAiModel;
     public double temperature = defaultTemperature;
@@ -141,6 +142,9 @@ public class UserConfig extends BaseController {
 
     public String apiKeyDeepseek;
     public String apiServerDeepseek = defaultApiServerDeepseek;
+
+    public String apiKeyQwen;
+    public String apiServerQwen = defaultApiServerQwen;
 
     public boolean streamResponses = defaultStreamResponses;
     public boolean renderMarkdown = defaultRenderMarkdown;
@@ -291,6 +295,8 @@ public class UserConfig extends BaseController {
                         editor.putString("apiServerClaude", apiServerClaude);
                         editor.putString("apiKeyDeepseek", apiKeyDeepseek);
                         editor.putString("apiServerDeepseek", apiServerDeepseek);
+                        editor.putString("apiKeyQwen", apiKeyQwen);
+                        editor.putString("apiServerQwen", apiServerQwen);
                         editor.putBoolean("streamResponses", streamResponses);
                         editor.putBoolean("renderMarkdown", renderMarkdown);
                         editor.putBoolean("autoHideKeyboard", autoHideKeyboard);
@@ -523,6 +529,9 @@ public class UserConfig extends BaseController {
 
                 apiKeyDeepseek = preferences.getString("apiKeyDeepseek", "");
                 apiServerDeepseek = preferences.getString("apiServerDeepseek", defaultApiServerDeepseek);
+
+                apiKeyQwen = preferences.getString("apiKeyQwen", "");
+                apiServerQwen = preferences.getString("apiServerQwen", defaultApiServerQwen);
             }
 
             configLoaded = true;
@@ -571,6 +580,7 @@ public class UserConfig extends BaseController {
         initGoogle();
         initClaude();
         initDeepseek();
+        initQwen();
         aiModelList.put(0, new AiModelBean(LocaleController.getString("CustomModel", R.string.CustomModel), "custom Model", true));
 
     }
@@ -658,6 +668,18 @@ public class UserConfig extends BaseController {
         aiModelList.put(502, new AiModelBean("DeepSeek reasoner", "deepseek-reasoner",
                 true));
 
+    }
+
+    public void initQwen() {
+        if (aiModelList == null) return;
+        aiModelList.put(601, new AiModelBean("Qwen4 Max", "qwen4-max",
+                true));
+        aiModelList.put(602, new AiModelBean("Qwen3.8 Max", "qwen3.8-max",
+                true));
+        aiModelList.put(603, new AiModelBean("Qwen3.8 Flash", "qwen3.8-flash",
+                true));
+        aiModelList.put(604, new AiModelBean("Qwen Plus", "qwen-plus",
+                true));
     }
 
     public static boolean isOpenAiMulti(String model) {
@@ -769,6 +791,14 @@ public class UserConfig extends BaseController {
         return isClaudeProVision;
 
     }
+    public boolean isDefaultQwen() {
+
+        int aiModel = UserConfig.getInstance(currentAccount).aiModel;
+        boolean isQwen = UserConfig.getInstance(currentAccount).isJudgeByModelQwen(aiModel);
+
+        return isQwen;
+
+    }
     public boolean isDefaultDeepseek() {
 
         int aiModel = UserConfig.getInstance(currentAccount).aiModel;
@@ -854,6 +884,16 @@ public class UserConfig extends BaseController {
         if (aiModel == 906) return true;
         if (aiModel == 907) return true;
         if (aiModel == 908) return true;
+
+        return false;
+    }
+
+    public static boolean isJudgeByModelQwen(int aiModel) {
+
+        if (aiModel == 601) return true;
+        if (aiModel == 602) return true;
+        if (aiModel == 603) return true;
+        if (aiModel == 604) return true;
 
         return false;
     }
@@ -1023,6 +1063,13 @@ public class UserConfig extends BaseController {
         // Deepseek
         if (aiModel == 501
                 || aiModel == 502
+        ) return false;
+
+        // Qwen
+        if (aiModel == 601
+                || aiModel == 602
+                || aiModel == 603
+                || aiModel == 604
         ) return false;
 
         // Custom model
@@ -1222,6 +1269,8 @@ public class UserConfig extends BaseController {
             apiServerClaude = defaultApiServerClaude;
             apiKeyDeepseek = "";
             apiServerDeepseek = defaultApiServerDeepseek;
+            apiKeyQwen = "";
+            apiServerQwen = defaultApiServerQwen;
         }
 
         if (!hasActivated) {

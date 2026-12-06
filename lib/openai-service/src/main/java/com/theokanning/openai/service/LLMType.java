@@ -9,5 +9,6 @@ public enum LLMType {
  google,
  anthropic,
  deepseek,
+ qwen,
  unKnow,
 }

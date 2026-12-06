@@ -287,6 +287,8 @@ public class NotificationCenter {
 
     public static final int updateDeepseekApiKey = totalEvents++;
     public static final int updateDeepseekApiServer = totalEvents++;
+    public static final int updateQwenApiKey = totalEvents++;
+    public static final int updateQwenApiServer = totalEvents++;
 
     public static boolean alreadyLogged;
 

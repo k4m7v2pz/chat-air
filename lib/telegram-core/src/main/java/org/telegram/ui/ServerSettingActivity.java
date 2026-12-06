@@ -58,6 +58,11 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
     private int apiServerDeepseekRow;
     private int deepseekSectionRow;
 
+    private int qwenHeaderRow;
+    private int apiKeyQwenRow;
+    private int apiServerQwenRow;
+    private int qwenSectionRow;
+
     private int rowCount = 0;
 
     @Override
@@ -86,6 +91,11 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         apiServerDeepseekRow = rowCount++;
         apiKeyDeepseekRow = rowCount++;
         deepseekSectionRow = rowCount++;
+
+        qwenHeaderRow = rowCount++;
+        apiServerQwenRow = rowCount++;
+        apiKeyQwenRow = rowCount++;
+        qwenSectionRow = rowCount++;
         return super.onFragmentCreate();
     }
 
@@ -158,6 +168,12 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
             } else if (position == apiServerDeepseekRow){
                 presentFragment(new ChangeDeepseekApiServerActivity(getResourceProvider()));
                 AndroidUtilities.logEvent("ChangeDeepseekApiServer", "");
+            } else if (position == apiKeyQwenRow) {
+                presentFragment(new ChangeQwenApiKeyActivity(getResourceProvider()));
+                AndroidUtilities.logEvent("ChangeQwenApiKey", "");
+            } else if (position == apiServerQwenRow){
+                presentFragment(new ChangeQwenApiServerActivity(getResourceProvider()));
+                AndroidUtilities.logEvent("ChangeQwenApiServer", "");
             }
 
         });
@@ -228,6 +244,8 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         headerCell.setText(LocaleController.getString("ApiGroupClaude", R.string.ApiGroupClaude));
                     } else if (position == deepseekHeaderRow) {
                         headerCell.setText(LocaleController.getString("ApiGroupDeepSeek", R.string.ApiGroupDeepSeek));
+                    } else if (position == qwenHeaderRow) {
+                        headerCell.setText(LocaleController.getString("ApiGroupQwen", R.string.ApiGroupQwen));
                     }
                     break;
                 }
@@ -253,6 +271,10 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyClaude, false);
                     } else if (position == apiServerDeepseekRow) {
                         bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerDeepseek, true);
+                    } else if (position == apiServerQwenRow) {
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerQwen, true);
+                    } else if (position == apiKeyQwenRow) {
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyQwen, false);
                     } else if (position == apiKeyDeepseekRow) {
                         bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyDeepseek, false);
                     }
@@ -279,15 +301,18 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         @Override
         public int getItemViewType(int position) {
             if (position == openAiHeaderRow || position == googleHeaderRow
-                    || position == claudeHeaderRow || position == deepseekHeaderRow) {
+                    || position == claudeHeaderRow || position == deepseekHeaderRow
+                    || position == qwenHeaderRow) {
                 return VIEW_TYPE_HEADER;
             } else if (position == apiKeyRow || position == apiServerRow
                     || position == apiKeyGoogleRow || position == apiServerGoogleRow
                     || position == apiKeyClaudeRow || position == apiServerClaudeRow
-                    || position == apiKeyDeepseekRow || position == apiServerDeepseekRow) {
+                    || position == apiKeyDeepseekRow || position == apiServerDeepseekRow
+                    || position == apiKeyQwenRow || position == apiServerQwenRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == openAiSectionRow || position == googleSectionRow
-                    || position == claudeSectionRow || position == deepseekSectionRow) {
+                    || position == claudeSectionRow || position == deepseekSectionRow
+                    || position == qwenSectionRow) {
                 return VIEW_TYPE_SHADOW;
             }
             return VIEW_TYPE_HEADER;

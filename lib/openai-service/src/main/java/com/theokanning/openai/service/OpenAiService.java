@@ -196,6 +196,22 @@ public class OpenAiService {
         checkMatchToken(token, url, LLMType.anthropic);
     }
 
+    public void switchQwen(String token, String url) {
+
+        checkLLMToken(token, LLMType.qwen);
+        checkLLMServer(url, LLMType.qwen);
+    }
+
+    public void changeMatchTokenQwen(String token, String url) {
+
+        checkMatchToken(token, url, LLMType.qwen);
+    }
+
+    public void changeMatchServerQwen(String url, String token) {
+
+        checkMatchToken(token, url, LLMType.qwen);
+    }
+
     public void changeMatchTokenDeepseek(String token, String url) {
 
         checkMatchToken(token, url, LLMType.deepseek);
@@ -1464,6 +1480,7 @@ public class OpenAiService {
         switch (llmType) {
             case openAi:
             case deepseek:
+            case qwen:
                 tempHashMap = processOpenAIPrefixUrl(url);
                 break;
             case google:
