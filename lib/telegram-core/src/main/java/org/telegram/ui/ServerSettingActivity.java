@@ -68,23 +68,23 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         getNotificationCenter().addObserver(this, NotificationCenter.updateDeepseekApiServer);
 
         openAiHeaderRow = rowCount++;
-        apiKeyRow = rowCount++;
         apiServerRow = rowCount++;
+        apiKeyRow = rowCount++;
         openAiSectionRow = rowCount++;
 
         googleHeaderRow = rowCount++;
-        apiKeyGoogleRow = rowCount++;
         apiServerGoogleRow = rowCount++;
+        apiKeyGoogleRow = rowCount++;
         googleSectionRow = rowCount++;
 
         claudeHeaderRow = rowCount++;
-        apiKeyClaudeRow = rowCount++;
         apiServerClaudeRow = rowCount++;
+        apiKeyClaudeRow = rowCount++;
         claudeSectionRow = rowCount++;
 
         deepseekHeaderRow = rowCount++;
-        apiKeyDeepseekRow = rowCount++;
         apiServerDeepseekRow = rowCount++;
+        apiKeyDeepseekRow = rowCount++;
         deepseekSectionRow = rowCount++;
         return super.onFragmentCreate();
     }
@@ -239,23 +239,24 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                 case VIEW_TYPE_TEXT_DETAIL: {
                     TextDetailSettingsCell settingsCell = (TextDetailSettingsCell) holder.itemView;
                     settingsCell.setMultilineDetail(true);
-                    if (position == apiKeyRow) {
-                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKey, true);
-                    } else if (position == apiServerRow) {
-                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServer, false);
-                    } else if (position == apiKeyGoogleRow) {
-                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyGoogle, true);
+                    if (position == apiServerRow) {
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServer, true);
+                    } else if (position == apiKeyRow) {
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKey, false);
                     } else if (position == apiServerGoogleRow) {
-                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerGoogle, false);
-                    } else if (position == apiKeyClaudeRow) {
-                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyClaude, true);
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerGoogle, true);
+                    } else if (position == apiKeyGoogleRow) {
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyGoogle, false);
                     } else if (position == apiServerClaudeRow) {
-                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerClaude, false);
-                    } else if (position == apiKeyDeepseekRow) {
-                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyDeepseek, true);
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerClaude, true);
+                    } else if (position == apiKeyClaudeRow) {
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyClaude, false);
                     } else if (position == apiServerDeepseekRow) {
-                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerDeepseek, false);
+                        bindServerCell(settingsCell, UserConfig.getInstance(currentAccount).apiServerDeepseek, true);
+                    } else if (position == apiKeyDeepseekRow) {
+                        bindKeyCell(settingsCell, UserConfig.getInstance(currentAccount).apiKeyDeepseek, false);
                     }
+                    break;
                 }
             }
         }
