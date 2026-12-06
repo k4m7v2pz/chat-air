@@ -1,5 +1,6 @@
 package com.theokanning.openai.completion.chat;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
@@ -101,4 +102,18 @@ public class ChatCompletionRequest<T> {
      * A unique identifier representing your end-user, which will help OpenAI to monitor and detect abuse.
      */
     String user;
+
+    /**
+     * DeepSeek 扩展：思考模式开关，形如 {"type":"enabled"} / {"type":"disabled"}。
+     * 只有 DeepSeek 会填，其他服务商保持 null 且不序列化。
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Map<String, Object> thinking;
+
+    /**
+     * DeepSeek 扩展：思考强度 none/low/high/max。同样只在 DeepSeek 下填。
+     */
+    @JsonProperty("reasoning_effort")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    String reasoningEffort;
 }

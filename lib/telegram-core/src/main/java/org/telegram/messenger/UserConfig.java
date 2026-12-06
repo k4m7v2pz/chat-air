@@ -95,6 +95,7 @@ public class UserConfig extends BaseController {
     public LinkedHashMap<Integer, AiModelBean> aiModelList = new LinkedHashMap<>();
     public final static String defaultPrompt = "You are a helpful AI assistant.";
     public final static int defaultAiModel = 15;
+    public final static int defaultDeepseekEffort = 2;
     public final static double defaultTemperature = 0.7;
     public final static int defaultContextLimit = 30;
     public final static int defaultTokenLimit = -100;
@@ -152,6 +153,9 @@ public class UserConfig extends BaseController {
 
     public String apiKeyBailian;
     public String apiServerBailian = defaultApiServerBailian;
+
+    /** DeepSeek 思考强度：0=关闭思考，1=low，2=high（默认），3=max */
+    public int deepseekEffort = defaultDeepseekEffort;
 
     public boolean streamResponses = defaultStreamResponses;
     public boolean renderMarkdown = defaultRenderMarkdown;
@@ -306,6 +310,7 @@ public class UserConfig extends BaseController {
                         editor.putString("apiServerQwen", apiServerQwen);
                         editor.putString("apiKeyBailian", apiKeyBailian);
                         editor.putString("apiServerBailian", apiServerBailian);
+                        editor.putInt("deepseekEffort", deepseekEffort);
                         editor.putBoolean("streamResponses", streamResponses);
                         editor.putBoolean("renderMarkdown", renderMarkdown);
                         editor.putBoolean("autoHideKeyboard", autoHideKeyboard);
@@ -544,6 +549,7 @@ public class UserConfig extends BaseController {
 
                 apiKeyBailian = preferences.getString("apiKeyBailian", "");
                 apiServerBailian = preferences.getString("apiServerBailian", defaultApiServerBailian);
+                deepseekEffort = preferences.getInt("deepseekEffort", defaultDeepseekEffort);
             }
 
             configLoaded = true;
@@ -1368,6 +1374,7 @@ public class UserConfig extends BaseController {
             apiServerQwen = defaultApiServerQwen;
             apiKeyBailian = "";
             apiServerBailian = defaultApiServerBailian;
+            deepseekEffort = defaultDeepseekEffort;
         }
 
         if (!hasActivated) {

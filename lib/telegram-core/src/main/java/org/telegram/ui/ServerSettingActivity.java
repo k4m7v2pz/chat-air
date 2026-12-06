@@ -14,6 +14,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
@@ -63,6 +64,7 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
     private int openAiModelsRow;
     private int googleModelsRow;   // 占位，Gemini 非 OpenAI 兼容，暂不使用
     private int claudeModelsRow;   // 占位，Claude 走 anthropic 协议，暂不使用
+    private int deepseekEffortRow;
     private int deepseekModelsRow;
     private int qwenModelsRow;
     private int bailianModelsRow;
@@ -109,6 +111,7 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
         deepseekHeaderRow = rowCount++;
         apiServerDeepseekRow = rowCount++;
         apiKeyDeepseekRow = rowCount++;
+        deepseekEffortRow = rowCount++;
         deepseekModelsRow = rowCount++;
         deepseekSectionRow = rowCount++;
 
@@ -222,6 +225,8 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         UserConfig.getInstance(currentAccount).apiKeyClaude,
                         UserConfig.getInstance(currentAccount).apiServerClaude,
                         AiModelFetcher.PROTOCOL_ANTHROPIC));
+            } else if (position == deepseekEffortRow) {
+                adapter.showDeepseekEffortDialog();
             } else if (position == deepseekModelsRow) {
                 presentFragment(new AiModelListActivity("Deepseek",
                         UserConfig.getInstance(currentAccount).apiKeyDeepseek,
@@ -342,6 +347,16 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                         bindModelsCell(settingsCell, "Google");
                     } else if (position == claudeModelsRow) {
                         bindModelsCell(settingsCell, "Claude");
+                    } else if (position == deepseekEffortRow) {
+                        int effort = UserConfig.getInstance(currentAccount).deepseekEffort;
+                        String value = effort <= 0
+                                ? LocaleController.getString("DeepseekEffortOff", R.string.DeepseekEffortOff)
+                                : effort == 1
+                                ? LocaleController.getString("DeepseekEffortLow", R.string.DeepseekEffortLow)
+                                : effort == 3
+                                ? LocaleController.getString("DeepseekEffortMax", R.string.DeepseekEffortMax)
+                                : LocaleController.getString("DeepseekEffortHigh", R.string.DeepseekEffortHigh);
+                        settingsCell.setTextAndValue(LocaleController.getString("DeepseekEffort", R.string.DeepseekEffort), value, true);
                     } else if (position == deepseekModelsRow) {
                         bindModelsCell(settingsCell, "Deepseek");
                     } else if (position == qwenModelsRow) {
@@ -366,6 +381,27 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                     break;
                 }
             }
+        }
+
+        public void showDeepseekEffortDialog() {
+            if (getParentActivity() == null) return;
+            int current = UserConfig.getInstance(currentAccount).deepseekEffort;
+            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+            builder.setTitle(LocaleController.getString("DeepseekEffort", R.string.DeepseekEffort));
+            CharSequence[] items = new CharSequence[]{
+                    LocaleController.getString("DeepseekEffortOff", R.string.DeepseekEffortOff),
+                    LocaleController.getString("DeepseekEffortLow", R.string.DeepseekEffortLow),
+                    LocaleController.getString("DeepseekEffortHigh", R.string.DeepseekEffortHigh),
+                    LocaleController.getString("DeepseekEffortMax", R.string.DeepseekEffortMax)
+            };
+            builder.setItems(items, (dialog, which) -> {
+                UserConfig config = UserConfig.getInstance(currentAccount);
+                config.deepseekEffort = which;
+                config.saveConfig(true);
+                notifyDataSetChanged();
+            });
+            builder.setNegativeButton(LocaleController.getString("Cancel", R.string.Cancel), null);
+            showDialog(builder.create());
         }
 
         private void bindModelsCell(TextDetailSettingsCell cell, String providerKey) {
@@ -410,6 +446,7 @@ public class ServerSettingActivity extends BaseFragment implements NotificationC
                     || position == apiKeyBailianRow || position == apiServerBailianRow
                     || position == openAiModelsRow || position == googleModelsRow
                     || position == claudeModelsRow || position == deepseekModelsRow
+                    || position == deepseekEffortRow
                     || position == qwenModelsRow || position == bailianModelsRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == openAiSectionRow || position == googleSectionRow

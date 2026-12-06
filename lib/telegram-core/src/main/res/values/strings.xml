@@ -3578,6 +3578,11 @@
     <string name="AiModelRename">Rename</string>
     <string name="AiModelDelete">Delete</string>
     <string name="AiModelRenameHint">Display name only; the model id sent to the server stays the same</string>
+    <string name="DeepseekEffort">Reasoning effort</string>
+    <string name="DeepseekEffortOff">Thinking off</string>
+    <string name="DeepseekEffortLow">Low</string>
+    <string name="DeepseekEffortHigh">High (default)</string>
+    <string name="DeepseekEffortMax">Max</string>
     <string name="ApiServerSetting">API Server Settings</string>
     <string name="ApiKey">API Key</string>
     <string name="ApiKeyGoogle">Gemini API Key</string>

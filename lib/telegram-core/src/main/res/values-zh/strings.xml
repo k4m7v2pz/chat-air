@@ -4188,6 +4188,11 @@
     <string name="AiModelRename">重命名</string>
     <string name="AiModelDelete">删除</string>
     <string name="AiModelRenameHint">只改显示名，发给服务端的模型名不变</string>
+    <string name="DeepseekEffort">思考强度</string>
+    <string name="DeepseekEffortOff">关闭思考</string>
+    <string name="DeepseekEffortLow">低</string>
+    <string name="DeepseekEffortHigh">高（默认）</string>
+    <string name="DeepseekEffortMax">最高</string>
     <string name="ApiServerSetting">API 服务器设置</string>
     <string name="ApiKey">API 密钥</string>
     <string name="ApiKeyTips">点击更改 API 密钥</string>

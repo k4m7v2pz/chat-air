@@ -6828,6 +6828,17 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     .build().setMessages(chatMessageList);
         }
 
+        // DeepSeek：思考模式默认开启（服务端 effort 默认 high），这里按用户设置显式下发
+        if (UserConfig.isJudgeByModelDeepseek(aiModel)) {
+            int effort = UserConfig.getInstance(currentAccount).deepseekEffort;
+            if (effort <= 0) {
+                chatCompletionRequest.setThinking(Collections.singletonMap("type", "disabled"));
+            } else {
+                chatCompletionRequest.setThinking(Collections.singletonMap("type", "enabled"));
+                chatCompletionRequest.setReasoningEffort(effort == 1 ? "low" : (effort == 3 ? "max" : "high"));
+            }
+        }
+
         // o1不支持temperature以及tokenLimit，直接忽略配置
         if (!UserConfig.isJudgeByModelO(aiModel)) {
             chatCompletionRequest.setTemperature(temperature != -100 ? temperature : null);
