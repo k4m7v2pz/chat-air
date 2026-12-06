@@ -348,15 +348,16 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter {
             items.add(new Item(12, LocaleController.getString("PeopleNearby", R.string.PeopleNearby), peopleNearbyIcon));
         }
         if (!BuildVars.IS_CHAT_AIR) items.add(new Item(11, LocaleController.getString("SavedMessages", R.string.SavedMessages), savedIcon));
-        items.add(new Item(8, LocaleController.getString("Settings", R.string.Settings), settingsIcon));
+        items.add(new Item(8, BuildVars.IS_CHAT_AIR ? "设置" : LocaleController.getString("Settings", R.string.Settings), settingsIcon));
 
         //设置界面
         if (BuildVars.IS_CHAT_AIR) {
-            items.add(new Item(34, LocaleController.getString("Prompts", R.string.Prompts), promptIcon));
-            items.add(new Item(35, LocaleController.getString("MemoryTitle", R.string.MemoryTitle), promptIcon));
-            items.add(new Item(33, LocaleController.getString("ApiServerSetting", R.string.ApiServerSetting), apiServerIcon));
-            items.add(new Item(32, LocaleController.getString("GlobalAiParametersHeader", R.string.GlobalAiParametersHeader), aiIcon));
-            items.add(new Item(30, LocaleController.getString("ChatSettings", R.string.ChatSettings), chatSettingsIcon));
+            // chat-air 固定中文：抽屉在语言资源加载完成前就可能构建，走资源会漏出英文。
+            items.add(new Item(34, "提示词", promptIcon));
+            items.add(new Item(35, "记忆", promptIcon));
+            items.add(new Item(33, "API 服务器设置", apiServerIcon));
+            items.add(new Item(32, "全局AI参数", aiIcon));
+            items.add(new Item(30, "对话设置", chatSettingsIcon));
             items.add(null); // divider
         }
 
