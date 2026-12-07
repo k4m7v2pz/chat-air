@@ -7265,14 +7265,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 reasoningContent = getLastReasoningLine(reasoningContent);
             }
 
-            String head = "\n\n\n> ";
             String foot = "\n\n\n";
             if (renderMarkdown) {
-                // 处理思考消息换行
-                if (reasoningContent.contains("\n\n")) {
-                    reasoningContent = reasoningContent.replaceAll("\n+", "\n> \n> ");
+                // 逐行加引用前缀，空行也带前缀，保证整段思考是一个连续的引用块
+                StringBuilder quote = new StringBuilder();
+                for (String line : reasoningContent.split("\n", -1)) {
+                    quote.append("> ").append(line).append("\n");
                 }
-                content = head + reasoningContent + foot + content;
+                content = quote + "\n" + content;
             } else {
                 if (content.isEmpty() || content.isBlank()) {
                     content = reasoningContent;

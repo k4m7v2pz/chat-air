@@ -5443,13 +5443,15 @@ public class MessageObject {
 
         int maxWidth = getMaxMessageTextWidth();
         //替换markdown样式
-        if (BuildVars.IS_CHAT_AIR && UserConfig.getInstance(currentAccount).renderMarkdown) {
+        // 思考内容依赖 markdown 的引用块渲染，否则会跟正文混成一大坨，所以有思考时强制走 markdown 路径
+        boolean hasReasoning = messageOwner.reasoningMessage != null && !messageOwner.reasoningMessage.isBlank();
+        if (BuildVars.IS_CHAT_AIR && (UserConfig.getInstance(currentAccount).renderMarkdown || hasReasoning)) {
             //处理旋转导致messageText.toString()获取的为markdown已经处理文本格式
 
             processMessage(true);
 
             messageText = replaceMarkdown(ChatAirMemory.stripToolBlockForDisplay(tempMessage), this.messageOwner);
-        } else if (messageOwner.reasoningMessage != null && !(messageOwner.reasoningMessage.isEmpty())) {
+        } else if (hasReasoning) {
             // 处理思考
             processMessage(false);
             messageText = tempMessage;
