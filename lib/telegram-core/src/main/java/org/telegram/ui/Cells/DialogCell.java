@@ -954,6 +954,10 @@ public class DialogCell extends BaseCell {
             //移除markdown样式
             if (message != null) {
                 msgText = message.messageOwner != null ? message.messageOwner.message : null;
+                // 工具调用块不进列表预览，避免露出一堆 JSON
+                if (BuildVars.IS_CHAT_AIR && msgText != null && msgText.toString().contains("```tool")) {
+                    msgText = org.telegram.chatair.ChatAirMemory.stripToolBlockForDisplay(msgText.toString());
+                }
                 if (TextUtils.isEmpty(msgText)) {
                     msgText = !TextUtils.isEmpty(message.tempMessage) ?
                             message.tempMessage : message.messageText.toString();

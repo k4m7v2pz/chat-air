@@ -6619,6 +6619,11 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void addServiceNotice(long dialog_id, TLRPC.MessageAction action) {
+        // 工具调用回执来自流式回调线程，插消息和落库必须在主线程做
+        if (Thread.currentThread() != android.os.Looper.getMainLooper().getThread()) {
+            AndroidUtilities.runOnUIThread(() -> addServiceNotice(dialog_id, action));
+            return;
+        }
 
         TLRPC.TL_messageService newMsg = new TLRPC.TL_messageService();
 
