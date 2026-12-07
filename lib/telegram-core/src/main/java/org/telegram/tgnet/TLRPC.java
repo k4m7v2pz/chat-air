@@ -24577,6 +24577,9 @@ public class TLRPC {
                 case 0xe7e75f96:
                     result = new TL_messageActionClearContext();
                     break;
+                case 0x5b1e77d3:
+                    result = new TL_messageActionMemoryNotice();
+                    break;
             }
             if (result == null && exception) {
                 throw new RuntimeException(String.format("can't parse magic %x in MessageAction", constructor));
@@ -66946,6 +66949,21 @@ public class TLRPC {
 
         public void serializeToStream(AbstractSerializedData stream) {
             stream.writeInt32(constructor);
+        }
+    }
+
+    public static class TL_messageActionMemoryNotice extends MessageAction {
+        public static int constructor = 0x5b1e77d3;
+
+        public String text;
+
+        public void readParams(AbstractSerializedData stream, boolean exception) {
+            text = stream.readString(exception);
+        }
+
+        public void serializeToStream(AbstractSerializedData stream) {
+            stream.writeInt32(constructor);
+            stream.writeString(text);
         }
     }
 

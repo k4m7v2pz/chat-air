@@ -153,21 +153,34 @@ public class ChatAirMemory {
         return cleaned;
     }
 
+    /** 工具执行结果：剥掉工具块后的正文 + 给用户看的一行回执 */
+    public static class ToolResult {
+        public String content;
+        public String notice;
+        public boolean ok = true;
+    }
+
     /**
      * 生成结束后调用：解析正文里的 tool 块并执行，返回剥掉工具块后的正文。
      */
     public static String executeToolBlockIfAny(String content) {
-        if (!isEnabled() || TextUtils.isEmpty(content)) {
-            return content;
+        return executeToolBlock(content).content;
+    }
+
+    /**
+     * 生成结束后调用：解析正文里的 tool 块并执行，同时给出回执文案。
+     */
+    public static ToolResult executeToolBlock(String content) {
+        ToolResult result = new ToolResult();
+        result.content = content;
+        if (!isEnabled() || TextUtils.isEmpty(content) || !content.contains("```tool")) {
+            return result;
         }
         int start = content.indexOf("```tool");
-        if (start < 0) {
-            return content;
-        }
         int jsonStart = content.indexOf('{', start);
         int end = content.indexOf("```", start + 7);
         if (jsonStart < 0) {
-            return content;
+            return result;
         }
         if (end < 0) {
             end = content.length();
@@ -186,19 +199,58 @@ public class ChatAirMemory {
             JSONObject obj = new JSONObject(json);
             String name = obj.optString("name", "");
             if ("memory_save".equals(name)) {
-                add(obj.optString("text", ""));
+                String text = obj.optString("text", "").trim();
+                if (TextUtils.isEmpty(text)) {
+                    result.ok = false;
+                    result.notice = "记忆保存失败：text 为空";
+                } else if (contains(text)) {
+                    result.notice = "记忆已存在：" + text;
+                } else {
+                    add(text);
+                    result.notice = "已存入记忆：" + clip(text);
+                }
             } else if ("memory_delete".equals(name)) {
-                deleteByKeyword(obj.optString("key", obj.optString("text", "")));
+                String key = obj.optString("key", obj.optString("text", "")).trim();
+                if (TextUtils.isEmpty(key)) {
+                    result.ok = false;
+                    result.notice = "删除记忆失败：没给关键词";
+                } else {
+                    int removed = deleteByKeyword(key);
+                    if (removed > 0) {
+                        result.notice = "已删除 " + removed + " 条记忆（关键词：" + clip(key) + "）";
+                    } else {
+                        result.ok = false;
+                        result.notice = "没有匹配的记忆（关键词：" + clip(key) + "）";
+                    }
+                }
+            } else if ("memory_list".equals(name)) {
+                result.notice = "已读取 " + list().size() + " 条记忆";
+            } else {
+                result.ok = false;
+                result.notice = "未知工具：" + (TextUtils.isEmpty(name) ? "（空）" : name);
             }
-            // memory_list 不需要额外处理，模型自己会在下一轮看到
-        } catch (Exception ignore) {
-            return content;
+        } catch (Exception e) {
+            result.ok = false;
+            result.notice = "工具调用失败：JSON 解析不了";
+            return result;
         }
 
         String cleaned = (before + after).trim();
         if (cleaned.isEmpty()) {
-            cleaned = "已记住。";
+            cleaned = result.ok ? "已记住。" : "操作没成功。";
         }
-        return cleaned;
+        result.content = cleaned;
+        return result;
+    }
+
+    private static boolean contains(String text) {
+        for (Item item : list()) {
+            if (item.text.equals(text)) return true;
+        }
+        return false;
+    }
+
+    private static String clip(String text) {
+        return text.length() > 40 ? text.substring(0, 40) + "…" : text;
     }
 }

@@ -3566,6 +3566,8 @@ public class MessageObject {
                     messageText = LocaleController.getString("ActionMigrateFromGroup", R.string.ActionMigrateFromGroup);
                 } else if (messageOwner.action instanceof TLRPC.TL_messageActionClearContext) {
                     messageText = LocaleController.getString("ActionContextClear", R.string.ActionContextClear);
+                } else if (messageOwner.action instanceof TLRPC.TL_messageActionMemoryNotice) {
+                    messageText = ((TLRPC.TL_messageActionMemoryNotice) messageOwner.action).text;
                 } else if (messageOwner.action instanceof TLRPC.TL_messageActionChannelMigrateFrom) {
                     messageText = LocaleController.getString("ActionMigrateFromGroup", R.string.ActionMigrateFromGroup);
                 } else if (messageOwner.action instanceof TLRPC.TL_messageActionPinMessage) {

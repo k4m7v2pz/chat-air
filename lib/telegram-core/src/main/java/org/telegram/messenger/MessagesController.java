@@ -6607,10 +6607,22 @@ public class MessagesController extends BaseController implements NotificationCe
 
     //发送清除上下文的消息
     public void clearContext(long dialog_id) {
+        addServiceNotice(dialog_id, new TLRPC.TL_messageActionClearContext());
+    }
+
+    // 插入一条本地服务提示（居中灰条），用于工具调用回执等
+    public void addMemoryNotice(long dialog_id, String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        TLRPC.TL_messageActionMemoryNotice action = new TLRPC.TL_messageActionMemoryNotice();
+        action.text = text;
+        addServiceNotice(dialog_id, action);
+    }
+
+    private void addServiceNotice(long dialog_id, TLRPC.MessageAction action) {
 
         TLRPC.TL_messageService newMsg = new TLRPC.TL_messageService();
 
-        newMsg.action = new TLRPC.TL_messageActionClearContext();
+        newMsg.action = action;
         newMsg.local_id = newMsg.id = getUserConfig().getNewMessageId();
         newMsg.from_id = new TLRPC.TL_peerUser();
         newMsg.from_id.user_id = getUserConfig().getClientUserId();

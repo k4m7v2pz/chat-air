@@ -6914,7 +6914,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         TLRPC.Message lastMessage = streamMessages.get(streamId);
                         if (lastMessage != null && lastMessage.message != null
                                 && lastMessage.message.contains("```tool")) {
-                            ChatAirMemory.executeToolBlockIfAny(lastMessage.message);
+                            ChatAirMemory.ToolResult toolResult = ChatAirMemory.executeToolBlock(lastMessage.message);
+                            if (toolResult.notice != null) {
+                                getMessagesController().addMemoryNotice(lastMessage.dialog_id, toolResult.notice);
+                            }
                         }
                         //发送结束空内容
                         streamMessages.clear();
