@@ -13,6 +13,10 @@ chat-air 只保留实际在用的服务商出现在设置页；其余代码留�
 
 模型名一律不内置：只在设置页「模型列表」里通过接口拉取，或手动添加；拉回来的条目可重命名（只改显示名）与删除。
 
+### 参考：阿里云 Token Plan（不进设置页）
+
+百炼专属工作区的一种实例，base：`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，OpenAI 兼容，路径 `/chat/completions`。同域名下也提供 Anthropic 兼容入口，但本应用不用。这里只做地址留档，不在 APP 里实现专门条目；历史买过的月付 key 已过期，无可用凭据。
+
 ## 已隐藏：Gemini / Claude
 
 代码仍在（`AiModelFetcher` 的 `PROTOCOL_GEMINI`、`PROTOCOL_ANTHROPIC` 分支，`ChangeGoogle*`、`ChangeClaude*` 页面，`UserConfig.loadExtraModels` 的对应号段），但设置页不显示入口。开关是 `ServerSettingActivity.SHOW_GEMINI_CLAUDE`，改成 `true` 即恢复两组行。
