@@ -17,6 +17,24 @@ chat-air 只保留实际在用的服务商出现在设置页；其余代码留�
 
 百炼专属工作区的一种实例，base：`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，OpenAI 兼容，路径 `/chat/completions`。同域名下也提供 Anthropic 兼容入口，但本应用不用。这里只做地址留档，不在 APP 里实现专门条目；历史买过的月付 key 已过期，无可用凭据。
 
+### 参考：千问 AI 平台 = 阿里云百炼同一后端
+
+「千问 AI 平台」（`platform.qianwenai.com`）和「阿里云百炼」（`bailian.console.aliyun.com`）看起来是两个平台，控制台界面、左上角品牌都不同，实际是同一套百炼 MaaS 后端的两套皮肤，API Key 互通。
+
+两套控制台各自给出的按量付费 Base URL：
+
+| 入口 | OpenAI 兼容 | Anthropic 兼容 |
+| --- | --- | --- |
+| 千问 AI 平台 | `https://maas.qianwenaiapi.com/compatible-mode/v1` | `https://maas.qianwenaiapi.com/apps/anthropic` |
+| 百炼业务空间（`ws-oyn9d32iuza1973z`，华北2 北京） | `https://ws-oyn9d32iuza1973z.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `https://ws-oyn9d32iuza1973z.cn-beijing.maas.aliyuncs.com/apps/anthropic` |
+
+判断依据：
+
+1. **控制台侧行为**：在千问 AI 平台创建一个 API Key，刷新阿里云百炼页面后，同一个 key 就凭空出现在百炼的列表里；反之亦然，说明两边读的是同一份凭证库。
+2. **DNS 侧证据**：`dig +short` 两个调用域名，最终都 CNAME 到同一个内网负载均衡 `nlb-223avhe4h1xy7899ry.cn-beijing.nlb.aliyuncsslb.com`，解析到同一组 IP（`47.94.20.201`、`101.201.58.201`）。`maas.qianwenaiapi.com` 是公网短域名，百炼那条是业务空间专属域名，后端是同一套。
+
+OpenAI 兼容路径 `/chat/completions`；Anthropic 兼容路径本应用不接。老的 `dashscope.aliyuncs.com` 域名 2026-09-30 起进入维护、不再支持新特性（仍可使用），新业务用上面的专属域名。
+
 ## 已隐藏：Gemini / Claude
 
 代码仍在（`AiModelFetcher` 的 `PROTOCOL_GEMINI`、`PROTOCOL_ANTHROPIC` 分支，`ChangeGoogle*`、`ChangeClaude*` 页面，`UserConfig.loadExtraModels` 的对应号段），但设置页不显示入口。开关是 `ServerSettingActivity.SHOW_GEMINI_CLAUDE`，改成 `true` 即恢复两组行。
