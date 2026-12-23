@@ -157,6 +157,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     private OpenAiService openAiService;
     private final ConcurrentHashMap<String, TLRPC.Message> streamMessages = new ConcurrentHashMap<>();
     private volatile boolean isRequesting = false;
+    /** 上次补发「正在输入」的时间；系统 6 秒左右会自动清掉，长回答需要定时续。 */
+    private volatile long lastTypingPostTime = 0;
     private static volatile boolean isMessageGenerateStatus = false;
 
     public static boolean checkUpdateStickersOrder(CharSequence text) {
@@ -6886,6 +6888,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 @Override
                 public void onSuccess(ChatCompletionChunk result) {
 
+                    // 长回答过程中定时续发「正在输入」，否则系统 6 秒后会自动清掉，看着像已经断了
+                    if (SystemClock.elapsedRealtime() - lastTypingPostTime > 4000) {
+                        postAiTyping(baseMessage.getDialog_id(), true);
+                    }
+
                     final String streamId;
 
 
@@ -7097,6 +7104,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         //后续UI逻辑改为继续接收true，接收完毕false
                         if (isLoading) {
                             setRequesting(true);
+                            lastTypingPostTime = SystemClock.elapsedRealtime();
                         }
 
                         TLRPC.TL_updateShort updateShort = new TLRPC.TL_updateShort();
@@ -10974,6 +10982,24 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 getMessagesController().deleteMessages(ids, null, null, dialogId, true, false);
             });
         }
+    }
+
+    /**
+     * 往对话里塞一条「对方正在输入」状态，走 Telegram 原生的 typing 通道，不进聊天记录。
+     */
+    private void postAiTyping(long dialogId, boolean typing) {
+        lastTypingPostTime = SystemClock.elapsedRealtime();
+        TLRPC.TL_updateShort updateShort = new TLRPC.TL_updateShort();
+        updateShort.chat_id = currentAccount;
+        updateShort.date = (int) (System.currentTimeMillis() / 1000);
+
+        TLRPC.TL_updateUserTyping message = new TLRPC.TL_updateUserTyping();
+        message.action = typing ? new TLRPC.TL_sendMessageTypingAction()
+                : new TLRPC.TL_sendMessageCancelAction();
+        message.user_id = dialogId;
+        updateShort.update = message;
+
+        AccountInstance.getInstance(currentAccount).getMessagesController().processUpdates(updateShort, false);
     }
 
     //todo 现在暂时改成离开聊天页面，就结束请求。后面改成后台仍然可以接受请求
