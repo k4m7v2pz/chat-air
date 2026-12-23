@@ -6906,21 +6906,26 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     }
 
                     //length代表长度受限，输出停止，可以提示用输入继续指令，继续输出
-                    if ("stop".equals(completionChoice.getFinishReason())
-                            || "length".equals(completionChoice.getFinishReason())
-//                                || completionChoice.getMessage().getContent() == null
-                    ) {
-                        // 流结束时执行一次记忆工具调用（正文里的 tool 块在渲染层会被剥掉）
-                        TLRPC.Message lastMessage = streamMessages.get(streamId);
-                        if (lastMessage != null && lastMessage.message != null
-                                && lastMessage.message.contains("```tool")) {
-                            ChatAirMemory.ToolResult toolResult = ChatAirMemory.executeToolBlock(lastMessage.message);
-                            if (toolResult.notice != null) {
-                                getMessagesController().addMemoryNotice(lastMessage.dialog_id, toolResult.notice);
-                            }
+                    // 注意：有些网关（one-api / AtomGit）会在一帧里同时给出 delta 内容和 finish_reason，
+                    // 所以不能一看到 finish_reason 就 return，否则最后那段正文会被丢掉，只剩一个空气泡
+                    final boolean isFinishFrame = "stop".equals(completionChoice.getFinishReason())
+                            || "length".equals(completionChoice.getFinishReason());
+                    final String chunkContent = completionChoice.getMessage().getContent();
+                    final String chunkReasoning = completionChoice.getMessage().getReasoningContent();
+                    final boolean chunkHasPayload =
+                            (chunkContent != null && !chunkContent.isEmpty())
+                            || (chunkReasoning != null && !chunkReasoning.isEmpty());
+
+                    if (isFinishFrame && !chunkHasPayload) {
+                        finishStreamMessage(streamId);
+                        return;
+                    }
+
+                    if (!chunkHasPayload && !streamMessages.containsKey(streamId)) {
+                        // 首帧通常只有 role 或空 delta：等真正有内容再建气泡，免得先冒出一条空的
+                        if (isFinishFrame) {
+                            finishStreamMessage(streamId);
                         }
-                        //发送结束空内容
-                        streamMessages.clear();
                         return;
                     }
 
@@ -7031,6 +7036,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         });
 
                     }
+
+                    if (isFinishFrame) {
+                        finishStreamMessage(streamId);
+                    }
                 }
 
                 @Override
@@ -7040,6 +7049,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         getNotificationCenter().postNotificationName(NotificationCenter.cancelRequest);
                         setRequesting(false);
                     });
+                    // 出错的这轮如果只建了个空占位气泡，留着会让用户以为「发了没反应」，直接撤掉
+                    discardEmptyStreamMessages();
                     streamMessages.clear();
 
                     String errorTx;
@@ -7270,10 +7281,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
             String foot = "\n\n\n";
             if (renderMarkdown) {
-                // 逐行加引用前缀，空行也带前缀，保证整段思考是一个连续的引用块
+                // Markwon 的引用块会生成 android 的 QuoteSpan，而本项目的文本布局是自己画的，
+                // 不认这个 span，结果竖线不显示、思考跟正文糊在一起。这里改用字形竖条，保证一定画得出来。
                 StringBuilder quote = new StringBuilder();
                 for (String line : reasoningContent.split("\n", -1)) {
-                    quote.append("> ").append(line).append("\n");
+                    quote.append("▍ ").append(line).append("\n");
                 }
                 content = quote + "\n" + content;
             } else {
@@ -10912,9 +10924,49 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }).start();
     }
 
+    /**
+     * 一轮流式输出结束：先把正文里的工具块执行一次（渲染层会剥掉它），再清掉流状态。
+     */
+    private void finishStreamMessage(String streamId) {
+        TLRPC.Message lastMessage = streamMessages.get(streamId);
+        if (lastMessage != null && lastMessage.message != null
+                && lastMessage.message.contains("```tool")) {
+            ChatAirMemory.ToolResult toolResult = ChatAirMemory.executeToolBlock(lastMessage.message);
+            if (toolResult.notice != null) {
+                getMessagesController().addMemoryNotice(lastMessage.dialog_id, toolResult.notice);
+            }
+        }
+        streamMessages.clear();
+    }
+
+    /**
+     * 请求失败时撤掉本轮只建出来的空占位气泡，避免界面上留一条「什么都没有」的回复。
+     */
+    private void discardEmptyStreamMessages() {
+        if (streamMessages.isEmpty()) {
+            return;
+        }
+        for (TLRPC.Message temp : streamMessages.values()) {
+            if (temp == null || temp.id == 0) {
+                continue;
+            }
+            boolean noContent = TextUtils.isEmpty(temp.message);
+            boolean noReasoning = TextUtils.isEmpty(temp.reasoningMessage);
+            if (!noContent || !noReasoning) {
+                continue;
+            }
+            final long dialogId = temp.dialog_id;
+            final int msgId = temp.id;
+            AndroidUtilities.runOnUIThread(() -> {
+                ArrayList<Integer> ids = new ArrayList<>();
+                ids.add(msgId);
+                getMessagesController().deleteMessages(ids, null, null, dialogId, true, false);
+            });
+        }
+    }
+
     //todo 现在暂时改成离开聊天页面，就结束请求。后面改成后台仍然可以接受请求
-    public boolean isRequesting() {
-        return isRequesting;
+    public boolean isRequesting() {        return isRequesting;
     }
 
     private void setRequesting(boolean isRequesting) {

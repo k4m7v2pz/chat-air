@@ -62,6 +62,16 @@ public class ChatAirErrors {
         if (status == 403) {
             return "密钥被拒绝了（403）。可能是没权限、地区限制，或者这个 key 不属于当前服务商。";
         }
+        if (status == 400) {
+            String detail = jsonField(raw, "detail");
+            if (detail == null) {
+                detail = jsonField(raw, "message");
+            }
+            if (detail != null && !detail.isEmpty()) {
+                return "请求被服务端拒了（400）。\n服务端原话：" + detail;
+            }
+            return "请求被服务端拒了（400）。\n多半是模型名不认识、参数不被支持，或者内容被平台的关键词过滤拦下了。";
+        }
         if (status == 404) {
             return "接口地址不对（404）。\n检查「API 服务器设置」里的服务器地址，OpenAI 兼容服务一般以 /v1/ 结尾。";
         }
@@ -70,6 +80,45 @@ public class ChatAirErrors {
         }
         if (status >= 500) {
             return "服务端出错了（HTTP " + status + "）。多数是排队超时，重试一次就好。";
+        }
+        return null;
+    }
+
+    /** 从服务商返回的 JSON 错误体里抠出某个字符串字段（detail / message 这类）。 */
+    public static String jsonField(String raw, String key) {
+        if (raw == null || raw.isEmpty() || key == null) {
+            return null;
+        }
+        String pattern = "\"" + key + "\"";
+        int idx = raw.indexOf(pattern);
+        if (idx < 0) {
+            return null;
+        }
+        int colon = raw.indexOf(':', idx + pattern.length());
+        if (colon < 0) {
+            return null;
+        }
+        int start = raw.indexOf('"', colon + 1);
+        if (start < 0) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = start + 1; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c == '\\' && i + 1 < raw.length()) {
+                char n = raw.charAt(++i);
+                if (n == 'n') {
+                    sb.append('\n');
+                } else if (n == 't') {
+                    sb.append('\t');
+                } else {
+                    sb.append(n);
+                }
+            } else if (c == '"') {
+                return sb.toString().trim();
+            } else {
+                sb.append(c);
+            }
         }
         return null;
     }
