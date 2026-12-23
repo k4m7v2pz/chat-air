@@ -214,6 +214,42 @@ class PromptListActivity extends BaseFragment {
 
         });
 
+        // 左滑删除：提示词条目滑走一半就弹确认，确认后从存储里删掉
+        itemTouchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0,
+                ItemTouchHelper.LEFT) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView,
+                                  @NonNull RecyclerView.ViewHolder viewHolder,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public int getSwipeDirs(@NonNull RecyclerView recyclerView,
+                                    @NonNull RecyclerView.ViewHolder viewHolder) {
+                int position = viewHolder.getAdapterPosition();
+                if (promptStartRow == -1 || position < promptStartRow || position >= promptEndRow) {
+                    return 0;
+                }
+                if (!selectedItems.isEmpty()) {
+                    return 0;
+                }
+                return ItemTouchHelper.LEFT;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                if (promptStartRow == -1 || position < promptStartRow || position >= promptEndRow) {
+                    listAdapter.notifyDataSetChanged();
+                    return;
+                }
+                PromptBean bean = promptList.get(position - promptStartRow);
+                confirmDeletePrompt(bean);
+            }
+        });
+        itemTouchHelper.attachToRecyclerView(listView);
+
 //        listView.setOnItemLongClickListener((view, position) -> {
 //            if (position >= promptStartRow && position < promptEndRow) {
 //                listAdapter.toggleSelected(position);
@@ -268,6 +304,31 @@ class PromptListActivity extends BaseFragment {
             return false;
         }
         return true;
+    }
+
+    private void confirmDeletePrompt(PromptBean bean) {
+        if (bean == null) {
+            updateRows(true);
+            return;
+        }
+        if (getParentActivity() == null) {
+            listAdapter.notifyDataSetChanged();
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("删除提示词");
+        builder.setMessage(bean.title);
+        builder.setPositiveButton(LocaleController.getString("Delete", R.string.Delete),
+                (dialog, which) -> {
+                    internalPromptList.remove(bean);
+                    selectedItems.remove(bean);
+                    savePrompts();
+                    updateRows(true);
+                });
+        builder.setNegativeButton(LocaleController.getString("Cancel", R.string.Cancel),
+                (dialog, which) -> listAdapter.notifyDataSetChanged());
+        builder.setOnCancelListener(dialog -> listAdapter.notifyDataSetChanged());
+        showDialog(builder.create());
     }
 
     private void updateRows(boolean notify) {

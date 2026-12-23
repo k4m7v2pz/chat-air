@@ -882,7 +882,10 @@ public class ChatAvatarContainer extends FrameLayout implements NotificationCent
                     useOnlineColor = isOnline[0];
                 }
                 newSubtitle = newStatus;
-            } else if (BuildVars.IS_CHAT_AIR && animated) {
+            } else if (BuildVars.IS_CHAT_AIR) {
+                // 之前这里带了 && animated，从资料页/设置返回时调的是 updateSubtitle()（animated=false），
+                // 会直接掉到最后的空分支，副标题就整行消失了
+
 
 //                int contextNum = 0;
 //                long tokens = 0;
