@@ -122,6 +122,9 @@ class PromptListActivity extends BaseFragment {
             description.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
             description.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
             description.setLineSpacing(AndroidUtilities.dp(2), 1f);
+            // 只显示一行等于什么都看不见，给到 4 行摘要
+            description.setMaxLines(4);
+            description.setEllipsize(TextUtils.TruncateAt.END);
             linearLayout.addView(description, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT
                     , LayoutHelper.WRAP_CONTENT, 0, 0, 0, 1, 0, 0));
 
@@ -206,7 +209,9 @@ class PromptListActivity extends BaseFragment {
                 }
 
                 PromptBean bean = promptList.get(position - promptStartRow);
-                promptChat(bean);
+                // 以前是点一下就直接拿这条提示词新建对话，手一抖就多出一个空会话。
+                // 改成先给完整预览，想用再点「用这条新建对话」。
+                showPromptPreview(bean);
 
             } else if (position == promptAddRow) {
                 showAddPromptMenu();
@@ -306,6 +311,44 @@ class PromptListActivity extends BaseFragment {
         return true;
     }
 
+    private void showPromptPreview(PromptBean bean) {
+        if (bean == null || getParentActivity() == null) return;
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder =
+                new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
+        builder.setTitle(bean.title);
+
+        ScrollView scrollView = new ScrollView(getParentActivity());
+        TextView textView = new TextView(getParentActivity());
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        textView.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+        textView.setLineSpacing(AndroidUtilities.dp(3), 1f);
+        textView.setTextIsSelectable(true);
+        String content = TextUtils.isEmpty(bean.content) ? bean.description : bean.content;
+        textView.setText(content);
+        textView.setPadding(AndroidUtilities.dp(24), AndroidUtilities.dp(8),
+                AndroidUtilities.dp(24), AndroidUtilities.dp(8));
+        scrollView.addView(textView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        builder.setView(scrollView);
+
+        builder.setPositiveButton("用这条新建对话", (dialog, which) -> promptChat(bean));
+        builder.setNegativeButton(LocaleController.getString("Cancel", R.string.Cancel), null);
+        showDialog(builder.create());
+    }
+
+    /** 滑动确认框被取消时，把滑走的那一行复位，否则它会一直空在那里。 */
+    private void resetSwipedRows() {
+        if (listView == null) return;
+        for (int i = 0; i < listView.getChildCount(); i++) {
+            View child = listView.getChildAt(i);
+            child.setTranslationX(0f);
+            child.setTranslationY(0f);
+        }
+        if (listAdapter != null) {
+            listAdapter.notifyDataSetChanged();
+        }
+    }
+
     private void confirmDeletePrompt(PromptBean bean) {
         if (bean == null) {
             updateRows(true);
@@ -315,7 +358,8 @@ class PromptListActivity extends BaseFragment {
             listAdapter.notifyDataSetChanged();
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        org.telegram.ui.ActionBar.AlertDialog.Builder builder =
+                new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity());
         builder.setTitle("删除提示词");
         builder.setMessage(bean.title);
         builder.setPositiveButton(LocaleController.getString("Delete", R.string.Delete),
@@ -326,8 +370,9 @@ class PromptListActivity extends BaseFragment {
                     updateRows(true);
                 });
         builder.setNegativeButton(LocaleController.getString("Cancel", R.string.Cancel),
-                (dialog, which) -> listAdapter.notifyDataSetChanged());
-        builder.setOnCancelListener(dialog -> listAdapter.notifyDataSetChanged());
+                (dialog, which) -> listView.post(this::resetSwipedRows));
+        // 点空白处关闭 = 取消，同样要把行复位
+        builder.setOnCancelListener(dialog -> listView.post(this::resetSwipedRows));
         showDialog(builder.create());
     }
 
