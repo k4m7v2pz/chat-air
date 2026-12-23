@@ -2035,7 +2035,11 @@ public class LocaleController {
         // 所以这里不再显示「/条数上限」，只报条数和词元量。
         // 有接口回报的 usage 就用真实值；流式接口常常不返回 usage，只能按字符数粗估（中文约 1.5 字/词元）。
         boolean estimated = tokens <= 0;
-        long shownTokens = estimated ? Math.max(1, Math.round(words / 1.5f)) : tokens;
+        long shownTokens = estimated ? Math.round(words / 1.5f) : tokens;
+        if (shownTokens <= 0) {
+            // 空会话/没有正文时别硬凑出「约 1 词元」，那只是除法的下限保护，不是真实占用
+            return "上下文 " + contextNum + " 条";
+        }
         return "上下文 " + contextNum + " 条 · " + (estimated ? "约 " : "") + formatK(shownTokens) + " 词元";
     }
 

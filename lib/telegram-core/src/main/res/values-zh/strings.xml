@@ -4144,11 +4144,11 @@
     <string name="UndoContextClear">撤销清除上下文</string>
     <string name="ActionContextClear">上下文已清除</string>
     <string name="TitleHeaderSetting">聊天设置</string>
-    <string name="PromptHeader">提示</string>
+    <string name="PromptHeader">系统提示词</string>
     <string name="ChatUsernameTips">聊天名称</string>
-    <string name="ChangePrompt">点击更改提示</string>
+    <string name="ChangePrompt">点击更改系统提示词</string>
     <string name="PromptTips">系统消息有助于设置助手的行为。</string>
-    <string name="PromptUnknown">提示为空</string>
+    <string name="PromptUnknown">系统提示词为空</string>
     <string name="AiParametersHeader">聊天AI参数</string>
     <string name="AiModelTitle">AI模型</string>
     <string name="AiModelTips">在切换到其他模型之前，请确保您的 API 密钥具有该模型的访问权限。</string>
