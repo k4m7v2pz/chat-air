@@ -548,6 +548,14 @@ public class UserConfig extends BaseController {
                 switchSubtitleContent = preferences.getBoolean("switchSubtitleContent", defaultSwitchSubtitleContent);
                 isHideToolbar = preferences.getBoolean("hideToolbar", defaultHideToolbar);
                 isHideReasoning = preferences.getBoolean("hideReasoning", defaultHideReasoning);
+                // 老版本存过 hideReasoning=false 的，按新默认迁一次：思考默认收起
+                if (!preferences.getBoolean("reasoningFoldMigrated", false)) {
+                    isHideReasoning = true;
+                    preferences.edit()
+                            .putBoolean("hideReasoning", true)
+                            .putBoolean("reasoningFoldMigrated", true)
+                            .apply();
+                }
 
                 apiKeyGoogle = preferences.getString("apiKeyGoogle", "");
                 apiServerGoogle = preferences.getString("apiServerGoogle", defaultApiServerGoogle);

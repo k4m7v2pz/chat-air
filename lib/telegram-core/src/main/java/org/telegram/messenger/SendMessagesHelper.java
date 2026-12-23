@@ -7311,13 +7311,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
             String foot = "\n\n\n";
             if (renderMarkdown) {
-                // Markwon 的引用块会生成 android 的 QuoteSpan，而本项目的文本布局是自己画的，
-                // 不认这个 span，结果竖线不显示、思考跟正文糊在一起。这里改用字形竖条，保证一定画得出来。
-                StringBuilder quote = new StringBuilder();
-                for (String line : reasoningContent.split("\n", -1)) {
-                    quote.append("▍ ").append(line).append("\n");
-                }
-                content = quote + "\n" + content;
+                // 思考用一段灰字放在正文前面，中间空一行隔开；不硬塞竖条字符冒充引用块
+                content = reasoningContent + "\n\n" + content;
             } else {
                 if (content.isEmpty() || content.isBlank()) {
                     content = reasoningContent;
