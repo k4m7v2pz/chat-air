@@ -2031,8 +2031,12 @@ public class LocaleController {
     }
 
     public static String formatUserStatus(int contextNum, int contextLimit, long tokens, long words) {
-        // chat-air：不要 N/W 这种只有作者懂的缩写，直接说「上下文几条、多少个字」，长短一律按 K 显示
-        return "上下文 " + contextNum + "/" + contextLimit + " 条 · " + formatK(words) + " 字";
+        // chat-air：真实服务商只按 token 限上下文，条数只是本地决定往前带多少条消息，
+        // 所以这里不再显示「/条数上限」，只报条数和词元量。
+        // 有接口回报的 usage 就用真实值；流式接口常常不返回 usage，只能按字符数粗估（中文约 1.5 字/词元）。
+        boolean estimated = tokens <= 0;
+        long shownTokens = estimated ? Math.max(1, Math.round(words / 1.5f)) : tokens;
+        return "上下文 " + contextNum + " 条 · " + (estimated ? "约 " : "") + formatK(shownTokens) + " 词元";
     }
 
     /** 千分制：999 → 999，3524 → 3.5K，128000 → 128K。 */
