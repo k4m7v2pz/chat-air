@@ -6879,6 +6879,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             // 兼容one-api
             String OtherId =  "Other_" + SystemClock.elapsedRealtime();
 
+            // 有没有真正建出过回复气泡：用来在「整轮一句话都没收到」时给一次明确提示
+            final boolean[] gotContent = new boolean[]{false};
+
             openAiService.streamChatCompletion(chatCompletionRequest, new OpenAiService.StreamCallBack() {
                 @Override
                 public void onSuccess(ChatCompletionChunk result) {
@@ -6931,6 +6934,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                     if (!streamMessages.containsKey(streamId)) {
                         //未找到，创建新消息
+                        gotContent[0] = true;
                         TLRPC.TL_updateShortMessage message = new TLRPC.TL_updateShortMessage();
                         message.chat_id = currentAccount;
 //                                message.date = result.getCreated() > 0 ? (int) result.getCreated()
@@ -7076,6 +7080,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         setRequesting(false);
                     });
                     streamMessages.clear();
+                    if (!gotContent[0]) {
+                        // 整轮一个字都没收到，别让人对着空气发呆：给一次性的浮提示意（不进聊天记录）
+                        AndroidUtilities.runOnUIThread(() -> Toast.makeText(
+                                ApplicationLoader.applicationContext,
+                                "这轮没收到任何回复，可能是网络中断，重发一次试试。",
+                                Toast.LENGTH_LONG).show());
+                    }
                 }
 
                 @Override
