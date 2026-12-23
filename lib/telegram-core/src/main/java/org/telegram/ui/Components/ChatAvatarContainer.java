@@ -731,6 +731,13 @@ public class ChatAvatarContainer extends FrameLayout implements NotificationCent
         if (printString != null) {
             printString = TextUtils.replace(printString, new String[]{"..."}, new String[]{""});
         }
+        // chat-air：模型回复的实时状态（正在思考 / 正在生成），优先级高于「对方正在输入」
+        if (BuildVars.IS_CHAT_AIR) {
+            CharSequence aiStatus = org.telegram.chatair.ChatAirStreamState.subtitleFor(parentFragment.getDialogId());
+            if (!TextUtils.isEmpty(aiStatus)) {
+                printString = aiStatus;
+            }
+        }
         CharSequence newSubtitle;
         boolean useOnlineColor = false;
         //printString = LocaleController.getString("Typing", R.string.Typing);

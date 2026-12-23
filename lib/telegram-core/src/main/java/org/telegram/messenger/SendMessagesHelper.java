@@ -157,8 +157,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     private OpenAiService openAiService;
     private final ConcurrentHashMap<String, TLRPC.Message> streamMessages = new ConcurrentHashMap<>();
     private volatile boolean isRequesting = false;
-    /** 上次补发「正在输入」的时间；系统 6 秒左右会自动清掉，长回答需要定时续。 */
-    private volatile long lastTypingPostTime = 0;
     private static volatile boolean isMessageGenerateStatus = false;
 
     public static boolean checkUpdateStickersOrder(CharSequence text) {
@@ -6888,11 +6886,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 @Override
                 public void onSuccess(ChatCompletionChunk result) {
 
-                    // 长回答过程中定时续发「正在输入」，否则系统 6 秒后会自动清掉，看着像已经断了
-                    if (SystemClock.elapsedRealtime() - lastTypingPostTime > 4000) {
-                        postAiTyping(baseMessage.getDialog_id(), true);
-                    }
-
                     final String streamId;
 
 
@@ -6925,6 +6918,15 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     final boolean chunkHasPayload =
                             (chunkContent != null && !chunkContent.isEmpty())
                             || (chunkReasoning != null && !chunkReasoning.isEmpty());
+
+                    // 顶部副标题：有正文 = 正在生成；只有推理 = 正在思考
+                    if (chunkContent != null && !chunkContent.isEmpty()) {
+                        org.telegram.chatair.ChatAirStreamState.set(currentAccount,
+                                baseMessage.getDialog_id(), org.telegram.chatair.ChatAirStreamState.GENERATING);
+                    } else if (chunkReasoning != null && !chunkReasoning.isEmpty()) {
+                        org.telegram.chatair.ChatAirStreamState.set(currentAccount,
+                                baseMessage.getDialog_id(), org.telegram.chatair.ChatAirStreamState.THINKING);
+                    }
 
                     if (isFinishFrame && !chunkHasPayload) {
                         finishStreamMessage(streamId);
@@ -7060,6 +7062,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         getNotificationCenter().postNotificationName(NotificationCenter.cancelRequest);
                         setRequesting(false);
                     });
+                    org.telegram.chatair.ChatAirStreamState.clear(currentAccount, baseMessage.getDialog_id());
                     // 出错的这轮如果只建了个空占位气泡，留着会让用户以为「发了没反应」，直接撤掉
                     discardEmptyStreamMessages();
                     streamMessages.clear();
@@ -7087,6 +7090,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         setRequesting(false);
                     });
                     streamMessages.clear();
+                    org.telegram.chatair.ChatAirStreamState.clear(currentAccount, baseMessage.getDialog_id());
                     if (!gotContent[0]) {
                         // 整轮一个字都没收到，别让人对着空气发呆：给一次性的浮提示意（不进聊天记录）
                         AndroidUtilities.runOnUIThread(() -> Toast.makeText(
@@ -7099,31 +7103,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 @Override
                 public void onLoading(boolean isLoading) {
                     Utilities.stageQueue.postRunnable(() -> {
-
-                        //现在的loading是发送true，只要接受到消息，即使在继续接受也为false
-                        //后续UI逻辑改为继续接收true，接收完毕false
                         if (isLoading) {
                             setRequesting(true);
-                            lastTypingPostTime = SystemClock.elapsedRealtime();
-                        }
-
-                        TLRPC.TL_updateShort updateShort = new TLRPC.TL_updateShort();
-                        updateShort.chat_id = currentAccount;
-                        //这里的时间是一个问题，如果接受消息采用服务器消息，服务器与本地时间不符合
-                        updateShort.date = (int) (System.currentTimeMillis() / 1000);
-
-                        TLRPC.TL_updateUserTyping message = new TLRPC.TL_updateUserTyping();
-
-                        if (isLoading) {
-                            message.action = new TLRPC.TL_sendMessageTypingAction();
+                            // 请求刚发出还没吐字：先按「正在思考」显示
+                            org.telegram.chatair.ChatAirStreamState.set(currentAccount,
+                                    baseMessage.getDialog_id(), org.telegram.chatair.ChatAirStreamState.THINKING);
                         } else {
-                            message.action = new TLRPC.TL_sendMessageCancelAction();
+                            org.telegram.chatair.ChatAirStreamState.clear(currentAccount, baseMessage.getDialog_id());
                         }
-                        message.user_id = baseMessage.getDialog_id();
-                        updateShort.update = message;
-
-                        AccountInstance.getInstance(currentAccount).getMessagesController().processUpdates(updateShort, false);
-
                     });
                 }
             });
@@ -10988,24 +10975,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 getMessagesController().deleteMessages(ids, null, null, dialogId, true, false);
             });
         }
-    }
-
-    /**
-     * 往对话里塞一条「对方正在输入」状态，走 Telegram 原生的 typing 通道，不进聊天记录。
-     */
-    private void postAiTyping(long dialogId, boolean typing) {
-        lastTypingPostTime = SystemClock.elapsedRealtime();
-        TLRPC.TL_updateShort updateShort = new TLRPC.TL_updateShort();
-        updateShort.chat_id = currentAccount;
-        updateShort.date = (int) (System.currentTimeMillis() / 1000);
-
-        TLRPC.TL_updateUserTyping message = new TLRPC.TL_updateUserTyping();
-        message.action = typing ? new TLRPC.TL_sendMessageTypingAction()
-                : new TLRPC.TL_sendMessageCancelAction();
-        message.user_id = dialogId;
-        updateShort.update = message;
-
-        AccountInstance.getInstance(currentAccount).getMessagesController().processUpdates(updateShort, false);
     }
 
     //todo 现在暂时改成离开聊天页面，就结束请求。后面改成后台仍然可以接受请求
