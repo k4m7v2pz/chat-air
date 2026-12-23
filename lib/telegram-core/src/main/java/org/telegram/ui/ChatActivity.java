@@ -25892,6 +25892,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                         android.widget.TextView textView = new android.widget.TextView(getParentActivity());
                         textView.setText(summary);
                         textView.setTextSize(14);
+                        textView.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
                         textView.setTextIsSelectable(true);
                         int pad = AndroidUtilities.dp(16);
                         textView.setPadding(pad, pad, pad, pad);
@@ -25985,6 +25986,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 android.widget.TextView textView = new android.widget.TextView(getParentActivity());
                 textView.setText(reasoning);
                 textView.setTextSize(14);
+                textView.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
                 textView.setTextIsSelectable(true);
                 int pad = AndroidUtilities.dp(16);
                 textView.setPadding(pad, pad, pad, pad);

@@ -104,7 +104,7 @@ public class UserConfig extends BaseController {
 
     public final static boolean defaultGeminiSafe = true;
 
-    public final static boolean defaultStreamResponses = true;
+    public final static boolean defaultStreamResponses = false;
     public final static boolean defaultRenderMarkdown = true;
     public final static boolean defaultAutoHideKeyboard = false;
     public final static boolean defaultSwitchSubtitleContent = false;
@@ -543,6 +543,14 @@ public class UserConfig extends BaseController {
                 apiKey = preferences.getString("apiKey", "");
                 apiServer = preferences.getString("apiServer", defaultApiServer);
                 streamResponses = preferences.getBoolean("streamResponses", defaultStreamResponses);
+                // Telegram 这套 UI 不是为逐字刷新设计的：默认改成一次性出整条回复，流式保留在设置里
+                if (!preferences.getBoolean("streamOffMigrated", false)) {
+                    streamResponses = false;
+                    preferences.edit()
+                            .putBoolean("streamResponses", false)
+                            .putBoolean("streamOffMigrated", true)
+                            .apply();
+                }
                 renderMarkdown = preferences.getBoolean("renderMarkdown", defaultRenderMarkdown);
                 autoHideKeyboard = preferences.getBoolean("autoHideKeyboard", defaultAutoHideKeyboard);
                 switchSubtitleContent = preferences.getBoolean("switchSubtitleContent", defaultSwitchSubtitleContent);
