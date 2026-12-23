@@ -2031,12 +2031,24 @@ public class LocaleController {
     }
 
     public static String formatUserStatus(int contextNum, int contextLimit, long tokens, long words) {
-        String s = "N:" + contextNum +"/"+ contextLimit
-//                + "⋅T:" + tokens
-                + "⋅W:" + (words > 100000 ? (words / 1000) + "k" : words)
-//                + "⋅W:" + words
-                ;
-        return s;
+        // chat-air：不要 N/W 这种只有作者懂的缩写，直接说「上下文几条、多少个字」，长短一律按 K 显示
+        return "上下文 " + contextNum + "/" + contextLimit + " 条 · " + formatK(words) + " 字";
+    }
+
+    /** 千分制：999 → 999，3524 → 3.5K，128000 → 128K。 */
+    public static String formatK(long value) {
+        if (value < 1000) {
+            return String.valueOf(value);
+        }
+        double k = value / 1000.0;
+        if (k >= 100) {
+            return Math.round(k) + "K";
+        }
+        String text = String.format(Locale.US, "%.1f", k);
+        if (text.endsWith(".0")) {
+            text = text.substring(0, text.length() - 2);
+        }
+        return text + "K";
     }
 
     public static String formatApiKey(String key) {
