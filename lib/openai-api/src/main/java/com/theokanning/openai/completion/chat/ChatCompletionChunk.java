@@ -1,4 +1,5 @@
 package com.theokanning.openai.completion.chat;
+import com.theokanning.openai.Usage;
 import lombok.Data;
 
 import java.util.List;
@@ -32,4 +33,10 @@ public class ChatCompletionChunk {
      * A list of all generated completions.
      */
     List<ChatCompletionChoice> choices;
+
+    /**
+     * 流式请求带上 stream_options.include_usage 时，服务端会在收尾单独发一帧用量，
+     * 这一帧的 choices 是空数组。很多兼容端点不返回它，所以可能一直是 null。
+     */
+    Usage usage;
 }

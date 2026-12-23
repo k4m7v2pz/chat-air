@@ -6882,9 +6882,22 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             // 有没有真正建出过回复气泡：用来在「整轮一句话都没收到」时给一次明确提示
             final boolean[] gotContent = new boolean[]{false};
 
+            // 让服务端在流末尾把词元用量吐回来；不支持的端点会忽略，状态栏就按字数估算
+            chatCompletionRequest.setStreamOptions(
+                    new com.theokanning.openai.completion.chat.ChatCompletionRequest.StreamOptions(true));
+
+            // 用量帧晚于 finish 帧到达，所以先记下来，收尾时再写进消息
+            final java.util.concurrent.atomic.AtomicReference<com.theokanning.openai.Usage> usageRef =
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            final String[] pendingFinishId = new String[]{null};
+
             openAiService.streamChatCompletion(chatCompletionRequest, new OpenAiService.StreamCallBack() {
                 @Override
                 public void onSuccess(ChatCompletionChunk result) {
+
+                    if (result.getUsage() != null) {
+                        usageRef.set(result.getUsage());
+                    }
 
                     final String streamId;
 
@@ -6929,14 +6942,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     }
 
                     if (isFinishFrame && !chunkHasPayload) {
-                        finishStreamMessage(streamId);
+                        pendingFinishId[0] = streamId;
                         return;
                     }
 
                     if (!chunkHasPayload && !streamMessages.containsKey(streamId)) {
                         // 首帧通常只有 role 或空 delta：等真正有内容再建气泡，免得先冒出一条空的
                         if (isFinishFrame) {
-                            finishStreamMessage(streamId);
+                            pendingFinishId[0] = streamId;
                         }
                         return;
                     }
@@ -7051,7 +7064,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     }
 
                     if (isFinishFrame) {
-                        finishStreamMessage(streamId);
+                        pendingFinishId[0] = streamId;
                     }
                 }
 
@@ -7085,6 +7098,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                 @Override
                 public void onCompletion() {
+                    if (pendingFinishId[0] != null) {
+                        applyStreamUsage(pendingFinishId[0], usageRef.get());
+                        finishStreamMessage(pendingFinishId[0]);
+                        pendingFinishId[0] = null;
+                    }
                     AndroidUtilities.runOnUIThread(() -> {
                         getNotificationCenter().postNotificationName(NotificationCenter.cancelRequest);
                         setRequesting(false);
@@ -10939,6 +10957,21 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     /**
      * 一轮流式输出结束：先把正文里的工具块执行一次（渲染层会剥掉它），再清掉流状态。
      */
+    /**
+     * 把服务端回报的词元用量写进这条回复，状态栏就不用再按字数猜了。
+     */
+    private void applyStreamUsage(String streamId, com.theokanning.openai.Usage usage) {
+        if (usage == null) {
+            return;
+        }
+        TLRPC.Message message = streamMessages.get(streamId);
+        if (message == null) {
+            return;
+        }
+        message.promptTokens = usage.getPromptTokens();
+        message.completionTokens = usage.getCompletionTokens();
+    }
+
     private void finishStreamMessage(String streamId) {
         TLRPC.Message lastMessage = streamMessages.get(streamId);
         if (lastMessage != null && lastMessage.message != null

@@ -1047,6 +1047,9 @@ public class OpenAiService {
         streamCallBack = callBack;
 
         Call<ResponseBody> apiCall = api.createChatCompletionStream(request);
+        // 带了 stream_options.include_usage 时，服务端会在 finish_reason 帧之后单独补一帧 usage，
+        // 所以看到 finish_reason 先别停，再多收一帧（收到 usage 或流结束为止）
+        final boolean[] afterFinish = new boolean[]{false};
         Disposable disposable = stream(apiCall, ChatCompletionChunk.class)
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
@@ -1060,9 +1063,17 @@ public class OpenAiService {
                             if (streamCallBack != null) streamCallBack.onSuccess(chatCompletionChunk);
 
                             //返回true代表继续回调，false代表执行完成回调
-                            return chatCompletionChunk.getChoices() == null
-                                    || chatCompletionChunk.getChoices().size() <= 0
-                                    || chatCompletionChunk.getChoices().get(0).getFinishReason() == null;
+                            if (afterFinish[0]) {
+                                // finish 帧之后这一帧通常是 usage，已经交给上面处理了，可以收工
+                                return false;
+                            }
+                            if (chatCompletionChunk.getChoices() != null
+                                    && !chatCompletionChunk.getChoices().isEmpty()
+                                    && chatCompletionChunk.getChoices().get(0).getFinishReason() != null) {
+                                afterFinish[0] = true;
+                                return true;
+                            }
+                            return true;
                         },
                         throwable -> {
 

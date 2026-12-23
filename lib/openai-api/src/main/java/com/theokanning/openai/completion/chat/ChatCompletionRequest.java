@@ -63,6 +63,13 @@ public class ChatCompletionRequest<T> {
     Boolean stream;
 
     /**
+     * 让流式响应在最后多吐一帧 usage（词元用量），没有它客户端就只能按字数估算。
+     * 兼容端点普遍支持；不支持的会忽略这个字段。
+     */
+    @JsonProperty("stream_options")
+    StreamOptions streamOptions;
+
+    /**
      * Up to 4 sequences where the API will stop generating further tokens.
      */
     List<String> stop;
@@ -116,4 +123,12 @@ public class ChatCompletionRequest<T> {
     @JsonProperty("reasoning_effort")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     String reasoningEffort;
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class StreamOptions {
+        @JsonProperty("include_usage")
+        Boolean includeUsage;
+    }
 }
