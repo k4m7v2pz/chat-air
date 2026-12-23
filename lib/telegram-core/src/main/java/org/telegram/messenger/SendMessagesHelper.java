@@ -6741,14 +6741,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         message.date = (int) (System.currentTimeMillis() / 1000);
 
         message.id = getUserConfig().getNewMessageId();
-        message.message = content;
+        message.message = trimEnd(content);
         message.out = false;
         message.pts = getMessagesStorage().getLastPtsValue() + 1;
         message.pts_count = 1;
         message.silent = false;
         message.user_id = userId;
         if (reasoningContent != null) {
-            message.reasoningMessage = reasoningContent;
+            message.reasoningMessage = trimEnd(reasoningContent);
         }
 
         message.chat_air = true;
@@ -11065,6 +11065,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
     private void finishStreamMessage(String streamId) {
         TLRPC.Message lastMessage = streamMessages.get(streamId);
+        if (lastMessage != null) {
+            trimTrailingBlankLines(lastMessage);
+        }
         if (lastMessage != null && lastMessage.message != null
                 && lastMessage.message.contains("```tool")) {
             ChatAirMemory.ToolResult toolResult = ChatAirMemory.executeToolBlock(lastMessage.message);
@@ -11073,6 +11076,37 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             }
         }
         streamMessages.clear();
+    }
+
+    /**
+     * 模型结尾经常多一个换行，气泡底部就会空出一行。收尾时把尾部空白砍掉。
+     */
+    private void trimTrailingBlankLines(TLRPC.Message message) {
+        if (message.message != null) {
+            String trimmed = trimEnd(message.message);
+            if (!trimmed.equals(message.message)) {
+                message.message = trimmed;
+                final long dialogId = message.dialog_id;
+                final int msgId = message.id;
+                AndroidUtilities.runOnUIThread(() -> {
+                    ArrayList<Integer> ids = new ArrayList<>();
+                    ids.add(msgId);
+                    getNotificationCenter().postNotificationName(
+                            NotificationCenter.updateMessagesObjects, dialogId, ids);
+                });
+            }
+        }
+        if (message.reasoningMessage != null) {
+            message.reasoningMessage = trimEnd(message.reasoningMessage);
+        }
+    }
+
+    private static String trimEnd(String text) {
+        int end = text.length();
+        while (end > 0 && Character.isWhitespace(text.charAt(end - 1))) {
+            end--;
+        }
+        return end == text.length() ? text : text.substring(0, end);
     }
 
     /**
