@@ -973,6 +973,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
     private final static int OPTION_RENDER_CHAT = 52;
     private final static int OPTION_SEND_NOW = 100;
     private final static int OPTION_SAVE_PROMPT = 101;
+    private final static int OPTION_VIEW_REASONING = 105;
     private final static int OPTION_EDIT_SCHEDULE_TIME = 102;
     private final static int OPTION_SPEED_PROMO = 103;
     private final static int OPTION_OPEN_PROFILE = 104;
@@ -24297,6 +24298,12 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                     options.add(0, OPTION_SAVE_PROMPT);
                     icons.add(0, R.drawable.list_reorder);
                 }
+                // 思考过程默认收起，完整内容留在这里按需查看
+                if (!TextUtils.isEmpty(selectedObject.messageOwner.reasoningMessage)) {
+                    items.add(0, "查看思考过程");
+                    options.add(0, OPTION_VIEW_REASONING);
+                    icons.add(0, R.drawable.msg_message);
+                }
             }
 
             if (options.isEmpty() && optionsView == null) {
@@ -25886,6 +25893,26 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 DialogsActivity fragment = new DialogsActivity(args);
                 fragment.setDelegate(this);
                 presentFragment(fragment);
+                break;
+            }
+            case OPTION_VIEW_REASONING: {
+                String reasoning = selectedObject == null ? null : selectedObject.messageOwner.reasoningMessage;
+                if (TextUtils.isEmpty(reasoning) || getParentActivity() == null) {
+                    break;
+                }
+                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                builder.setTitle("思考过程");
+                android.widget.ScrollView scrollView = new android.widget.ScrollView(getParentActivity());
+                android.widget.TextView textView = new android.widget.TextView(getParentActivity());
+                textView.setText(reasoning);
+                textView.setTextSize(14);
+                textView.setTextIsSelectable(true);
+                int pad = AndroidUtilities.dp(16);
+                textView.setPadding(pad, pad, pad, pad);
+                scrollView.addView(textView);
+                builder.setView(scrollView);
+                builder.setPositiveButton(LocaleController.getString("OK", R.string.OK), null);
+                showDialog(builder.create());
                 break;
             }
             case OPTION_SAVE_PROMPT: {

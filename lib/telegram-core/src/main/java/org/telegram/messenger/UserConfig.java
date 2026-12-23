@@ -111,7 +111,8 @@ public class UserConfig extends BaseController {
 
     public final static boolean defaultHideToolbar = false;
 
-    public final static boolean defaultHideReasoning = false;
+    // 默认收起思考：正文一出来就把推理过程藏掉，只有回答期间露出最新几行
+    public final static boolean defaultHideReasoning = true;
 
     public final static int defaultUserId = 2000;
 

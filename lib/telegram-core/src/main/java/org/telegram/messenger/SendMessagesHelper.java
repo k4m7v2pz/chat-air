@@ -7262,24 +7262,35 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         return sb.toString();
     }
 
-    // 取思考内容里最后一行非空文本，用于折叠态预览
+    /** 回答还没开始时，思考预览最多露几行——让人看得出它在动，又不会刷满屏。 */
+    private static final int REASONING_PREVIEW_LINES = 6;
+
+    /**
+     * 回答尚未出字时的思考预览：取最后几行非空文本，像一个小窗口滚动展示最新推理。
+     * 完整推理不在这里展示，长按消息可以「查看思考过程」。
+     */
     public static String getLastReasoningLine(String reasoningContent) {
         if (reasoningContent == null) return "";
-        String last = "";
-        for (String line : reasoningContent.split("\n")) {
-            String trimmed = line.trim();
-            if (!trimmed.isEmpty()) {
-                last = trimmed;
+        String[] all = reasoningContent.split("\n");
+        StringBuilder preview = new StringBuilder();
+        int lines = 0;
+        for (int i = all.length - 1; i >= 0 && lines < REASONING_PREVIEW_LINES; i--) {
+            String trimmed = all[i].trim();
+            if (trimmed.isEmpty()) continue;
+            if (preview.length() > 0) {
+                preview.insert(0, "\n");
             }
+            preview.insert(0, trimmed);
+            lines++;
         }
-        if (last.isEmpty()) {
+        if (preview.length() == 0) {
             return "";
         }
-        // 单行过长时截断，保持一行折叠的观感
-        if (last.length() > 120) {
-            last = last.substring(Math.max(0, last.length() - 120));
+        // 整段过长时只留尾部，保持「小窗口」观感
+        if (preview.length() > 600) {
+            preview.delete(0, preview.length() - 600);
         }
-        return LocaleController.getString("ChatAirThinking", R.string.ChatAirThinking) + " " + last;
+        return LocaleController.getString("ChatAirThinking", R.string.ChatAirThinking) + "\n" + preview;
     }
 
     public static String getReasoningMessageContent(String reasoningContent, String message,
