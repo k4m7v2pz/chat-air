@@ -732,10 +732,12 @@ public class ChatAvatarContainer extends FrameLayout implements NotificationCent
             printString = TextUtils.replace(printString, new String[]{"..."}, new String[]{""});
         }
         // chat-air：模型回复的实时状态（正在思考 / 正在生成），优先级高于「对方正在输入」
+        boolean aiStatusActive = false;
         if (BuildVars.IS_CHAT_AIR) {
             CharSequence aiStatus = org.telegram.chatair.ChatAirStreamState.subtitleFor(parentFragment.getDialogId());
             if (!TextUtils.isEmpty(aiStatus)) {
                 printString = aiStatus;
+                aiStatusActive = true;
             }
         }
         CharSequence newSubtitle;
@@ -994,12 +996,19 @@ public class ChatAvatarContainer extends FrameLayout implements NotificationCent
                 }
             }
             newSubtitle = printString;
-            //关闭输入表情查找
-            if (MessagesController.getInstance(currentAccount).getPrintingStringType(parentFragment.getDialogId(), parentFragment.getThreadId()) == 5) {
-                newSubtitle = Emoji.replaceEmoji(newSubtitle, subtitleTextView.getTextPaint().getFontMetricsInt(), AndroidUtilities.dp(15), false);
+            if (aiStatusActive) {
+                // 模型状态没有 typing 类型记录，不能去查 printingStringType（那里是 null，会 NPE），也不挂打字省略号动画
+                useOnlineColor = true;
+                setTypingAnimation(false);
+            } else {
+                //关闭输入表情查找
+                Integer printingType = MessagesController.getInstance(currentAccount).getPrintingStringType(parentFragment.getDialogId(), parentFragment.getThreadId());
+                if (printingType != null && printingType == 5) {
+                    newSubtitle = Emoji.replaceEmoji(newSubtitle, subtitleTextView.getTextPaint().getFontMetricsInt(), AndroidUtilities.dp(15), false);
+                }
+                useOnlineColor = true;
+                setTypingAnimation(true);
             }
-            useOnlineColor = true;
-            setTypingAnimation(true);
         }
         //设置子标题用户在线颜色
         lastSubtitleColorKey = useOnlineColor ? Theme.key_chat_status : Theme.key_actionBarDefaultSubtitle;
