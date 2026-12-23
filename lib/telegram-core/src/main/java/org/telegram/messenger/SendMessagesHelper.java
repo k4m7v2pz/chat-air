@@ -6893,6 +6893,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             final java.util.concurrent.atomic.AtomicReference<com.theokanning.openai.Usage> usageRef =
                     new java.util.concurrent.atomic.AtomicReference<>();
             final String[] pendingFinishId = new String[]{null};
+            // 把每个 chunk 攒起来，按 250ms 的节奏成批刷 UI，别让每个 token 都去重排气泡
+            final StreamAccumulator acc = new StreamAccumulator(baseMessage.getDialog_id());
 
             openAiService.streamChatCompletion(chatCompletionRequest, new OpenAiService.StreamCallBack() {
                 @Override
@@ -6949,124 +6951,15 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         return;
                     }
 
-                    if (!chunkHasPayload && !streamMessages.containsKey(streamId)) {
-                        // 首帧通常只有 role 或空 delta：等真正有内容再建气泡，免得先冒出一条空的
-                        if (isFinishFrame) {
-                            pendingFinishId[0] = streamId;
-                        }
-                        return;
-                    }
-
-                    if (!streamMessages.containsKey(streamId)) {
-                        //未找到，创建新消息
+                    // 帧内容进缓冲，UI 交给累加器按固定节奏刷
+                    acc.append(streamId, chunkContent, chunkReasoning);
+                    if (chunkHasPayload) {
                         gotContent[0] = true;
-                        TLRPC.TL_updateShortMessage message = new TLRPC.TL_updateShortMessage();
-                        message.chat_id = currentAccount;
-//                                message.date = result.getCreated() > 0 ? (int) result.getCreated()
-//                                        : (int) (System.currentTimeMillis() / 1000);
-                        message.date = (int) (System.currentTimeMillis() / 1000);
-
-                        message.id = getUserConfig().getNewMessageId();
-
-                        if (completionChoice.getMessage() == null) return;
-
-                        String reasoningContent = completionChoice.getMessage().getReasoningContent();
-                        String content = completionChoice.getMessage().getContent();
-
-                        if (content != null && !content.isEmpty()) {
-                            message.message = content;
-                        }
-                        if (reasoningContent != null && !reasoningContent.isEmpty()) {
-                            message.reasoningMessage = reasoningContent;
-                        }
-
-                        if (message.message == null) {
-                            message.message = "";
-                        }
-
-                        message.out = false;
-                        message.pts = getMessagesStorage().getLastPtsValue() + 1;
-                        message.pts_count = 1;
-                        message.silent = false;
-                        message.user_id = baseMessage.getDialog_id();
-
-                        TLRPC.Message temp = new TLRPC.Message();
-                        temp.id = message.id;
-                        if (reasoningContent != null) {
-                            temp.reasoningMessage = reasoningContent;
-                        }
-                        temp.message = message.message;
-                        temp.out = message.out;
-                        temp.date = message.date;
-                        temp.dialog_id = message.user_id;
-
-                        streamMessages.put(streamId, temp);
-
-                        message.chat_air = true;
-
-                        //保存聊天id
-                        getUserConfig().saveConfig(false);
-
-                        //发送接收后，考虑改为已读状态
-                        AccountInstance.getInstance(currentAccount).getMessagesController()
-                                .processUpdates(message, true);
-
-                    } else {
-                        //更新消息
-
-                        TLRPC.Message tempMessage = streamMessages.get(streamId);
-                        if (tempMessage == null) return;
-
-                        if (completionChoice.getMessage() == null) return;
-
-                        String reasoningContent = completionChoice.getMessage().getReasoningContent();
-                        String content = completionChoice.getMessage().getContent();
-
-                        TLRPC.Message message = new TLRPC.TL_message();
-
-                        String baseContent = tempMessage.message == null ? "" : tempMessage.message;
-                        if (content != null && !content.isEmpty()) {
-                            message.message = baseContent + content;
-                        } else {
-                            message.message = baseContent;
-                        }
-                        if (reasoningContent != null && !reasoningContent.isEmpty()) {
-                            String baseReasoning = tempMessage.reasoningMessage == null ? "" : tempMessage.reasoningMessage;
-                            message.reasoningMessage = baseReasoning + reasoningContent;
-                        }
-
-                        if (message.message == null || message.message.isEmpty()) {
-                            message.message = "";
-                        }
-
-                        message.id = tempMessage.id;
-                        message.out = tempMessage.out;
-                        message.silent = tempMessage.silent;
-                        message.dialog_id = tempMessage.dialog_id;
-                        message.chat_air = true;
-
-                        tempMessage.message = message.message;
-                        if (message.reasoningMessage != null && !message.reasoningMessage.isEmpty()) {
-                            tempMessage.reasoningMessage = message.reasoningMessage;
-                        }
-                        streamMessages.put(streamId, tempMessage);
-
-                        MessageObject messageObject
-                                = new MessageObject(currentAccount, message, true, true);
-
-                        //在onCompletion执行前，已经走完最后一条的下方执行
-                        AndroidUtilities.runOnUIThread(() -> {
-
-                            ArrayList<TLRPC.Message> messageList = new ArrayList<>();
-                            messageList.add(message);
-                            getNotificationCenter().postNotificationName(NotificationCenter.updateMessagesObjects,
-                                    messageObject.messageOwner.dialog_id, messageList);
-
-                        });
-
+                        acc.schedule();
                     }
-
                     if (isFinishFrame) {
+                        // 收尾这一帧立刻落地，别把最后一段正文留在缓冲里
+                        acc.flushNow();
                         pendingFinishId[0] = streamId;
                     }
                 }
@@ -11076,6 +10969,150 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             }
         }
         streamMessages.clear();
+    }
+
+    // 流式刷新节流间隔：Telegram 自己的列表一秒也就重绘两三帧，跟着它的节奏走就够了
+    private static final long STREAM_FLUSH_INTERVAL_MS = 250;
+
+    /**
+     * 流式回复的缓冲器：模型一秒能吐几十个 token，不能每个都去更新气泡。
+     * 这里把 delta 攒起来，按 STREAM_FLUSH_INTERVAL_MS 批量落地，视觉上一样，重排次数少一个数量级。
+     */
+    private class StreamAccumulator {
+
+        private final long dialogId;
+        private final StringBuilder content = new StringBuilder();
+        private final StringBuilder reasoning = new StringBuilder();
+        private String streamId;
+        private long lastFlushAt;
+        private boolean created;
+        private boolean flushScheduled;
+        private boolean dirty;
+
+        StreamAccumulator(long dialogId) {
+            this.dialogId = dialogId;
+        }
+
+        boolean hasPayload() {
+            return content.length() > 0 || reasoning.length() > 0;
+        }
+
+        void append(String id, String chunkContent, String chunkReasoning) {
+            if (!TextUtils.isEmpty(id)) {
+                streamId = id;
+            }
+            boolean changed = false;
+            if (chunkContent != null && !chunkContent.isEmpty()) {
+                content.append(chunkContent);
+                changed = true;
+            }
+            if (chunkReasoning != null && !chunkReasoning.isEmpty()) {
+                reasoning.append(chunkReasoning);
+                changed = true;
+            }
+            if (changed) {
+                dirty = true;
+            }
+        }
+
+        void schedule() {
+            if (flushScheduled) {
+                return;
+            }
+            flushScheduled = true;
+            long delay = STREAM_FLUSH_INTERVAL_MS - (SystemClock.elapsedRealtime() - lastFlushAt);
+            if (delay < 0) {
+                delay = 0;
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                flushScheduled = false;
+                flush();
+            }, delay);
+        }
+
+        void flushNow() {
+            flush();
+        }
+
+        private void flush() {
+            if (!dirty || streamId == null || !hasPayload()) {
+                return;
+            }
+            dirty = false;
+            lastFlushAt = SystemClock.elapsedRealtime();
+            String text = content.toString();
+            String think = reasoning.toString();
+            if (!created) {
+                created = true;
+                createStreamMessage(streamId, text, think, dialogId);
+            } else {
+                updateStreamMessage(streamId, text, think);
+            }
+        }
+    }
+
+    private void createStreamMessage(String streamId, String text, String think, long dialogId) {
+        TLRPC.TL_updateShortMessage message = new TLRPC.TL_updateShortMessage();
+        message.chat_id = currentAccount;
+        message.date = (int) (System.currentTimeMillis() / 1000);
+        message.id = getUserConfig().getNewMessageId();
+        message.message = text == null ? "" : text;
+        if (!TextUtils.isEmpty(think)) {
+            message.reasoningMessage = think;
+        }
+        message.out = false;
+        message.pts = getMessagesStorage().getLastPtsValue() + 1;
+        message.pts_count = 1;
+        message.silent = false;
+        message.user_id = dialogId;
+        message.chat_air = true;
+
+        TLRPC.Message temp = new TLRPC.Message();
+        temp.id = message.id;
+        temp.message = message.message;
+        if (!TextUtils.isEmpty(think)) {
+            temp.reasoningMessage = think;
+        }
+        temp.out = message.out;
+        temp.date = message.date;
+        temp.dialog_id = message.user_id;
+        temp.chat_air = true;
+        streamMessages.put(streamId, temp);
+
+        getUserConfig().saveConfig(false);
+        AccountInstance.getInstance(currentAccount).getMessagesController()
+                .processUpdates(message, true);
+    }
+
+    private void updateStreamMessage(String streamId, String text, String think) {
+        TLRPC.Message temp = streamMessages.get(streamId);
+        if (temp == null) {
+            return;
+        }
+        TLRPC.Message message = new TLRPC.TL_message();
+        message.message = text == null ? "" : text;
+        if (!TextUtils.isEmpty(think)) {
+            message.reasoningMessage = think;
+        }
+        message.id = temp.id;
+        message.out = temp.out;
+        message.silent = temp.silent;
+        message.dialog_id = temp.dialog_id;
+        message.chat_air = true;
+
+        temp.message = message.message;
+        if (!TextUtils.isEmpty(think)) {
+            temp.reasoningMessage = think;
+        }
+        streamMessages.put(streamId, temp);
+
+        final MessageObject messageObject = new MessageObject(currentAccount, message, true, true);
+        AndroidUtilities.runOnUIThread(() -> {
+            ArrayList<TLRPC.Message> messageList = new ArrayList<>();
+            messageList.add(message);
+            getNotificationCenter().postNotificationName(NotificationCenter.updateMessagesObjects,
+                    messageObject.messageOwner.dialog_id, messageList);
+        });
     }
 
     /**
