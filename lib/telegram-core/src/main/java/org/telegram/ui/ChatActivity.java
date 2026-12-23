@@ -974,6 +974,7 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
     private final static int OPTION_SEND_NOW = 100;
     private final static int OPTION_SAVE_PROMPT = 101;
     private final static int OPTION_VIEW_REASONING = 105;
+    private final static int OPTION_COMPRESS_CONTEXT = 106;
     private final static int OPTION_EDIT_SCHEDULE_TIME = 102;
     private final static int OPTION_SPEED_PROMO = 103;
     private final static int OPTION_OPEN_PROFILE = 104;
@@ -24298,6 +24299,12 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                     options.add(0, OPTION_SAVE_PROMPT);
                     icons.add(0, R.drawable.list_reorder);
                 }
+                // 把更早的对话压成摘要，后续请求只带摘要，省钱也更不容易超上下文
+                if (currentUser != null) {
+                    items.add(0, "压缩上下文");
+                    options.add(0, OPTION_COMPRESS_CONTEXT);
+                    icons.add(0, R.drawable.list_reorder);
+                }
                 // 思考过程默认收起，完整内容留在这里按需查看
                 if (!TextUtils.isEmpty(selectedObject.messageOwner.reasoningMessage)) {
                     items.add(0, "查看思考过程");
@@ -25838,6 +25845,74 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
     }
 
     //核心弹窗点击触发
+    /** 把更早的对话压成摘要：最近几条保留原文，其余交给模型总结，之后请求只带摘要。 */
+    private void compressContext() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final int keepRecent = 6;
+        ArrayList<TLRPC.Message> context = SendMessagesHelper.getInstance(currentAccount)
+                .handleContextMessage(messages, dialog_id);
+        if (context == null || context.size() <= keepRecent + 2) {
+            Toast.makeText(getParentActivity(), "对话还不够长，先多聊几句再压缩。",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final int boundaryId = context.get(keepRecent).id;
+        StringBuilder sb = new StringBuilder();
+        int count = 0;
+        for (int i = context.size() - 1; i >= keepRecent; i--) {
+            TLRPC.Message m = context.get(i);
+            if (m == null || TextUtils.isEmpty(m.message)) {
+                continue;
+            }
+            sb.append(m.out ? "用户：" : "AI：").append(m.message).append("\n\n");
+            count++;
+        }
+        if (count < 2) {
+            Toast.makeText(getParentActivity(), "可压缩的内容太少。", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final int compressedCount = count;
+        Toast.makeText(getParentActivity(), "正在压缩 " + count + " 条消息…",
+                Toast.LENGTH_SHORT).show();
+        SendMessagesHelper.getInstance(currentAccount).requestContextDigest(currentUser, dialog_id,
+                sb.toString(), new SendMessagesHelper.DigestCallback() {
+                    @Override
+                    public void onSuccess(String summary) {
+                        org.telegram.chatair.ChatAirDigest.save(currentAccount, dialog_id, boundaryId, summary);
+                        if (getParentActivity() == null) {
+                            return;
+                        }
+                        Toast.makeText(getParentActivity(), "已压缩 " + compressedCount + " 条消息",
+                                Toast.LENGTH_SHORT).show();
+                        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                        builder.setTitle("上下文摘要");
+                        android.widget.ScrollView scrollView = new android.widget.ScrollView(getParentActivity());
+                        android.widget.TextView textView = new android.widget.TextView(getParentActivity());
+                        textView.setText(summary);
+                        textView.setTextSize(14);
+                        textView.setTextIsSelectable(true);
+                        int pad = AndroidUtilities.dp(16);
+                        textView.setPadding(pad, pad, pad, pad);
+                        scrollView.addView(textView);
+                        builder.setView(scrollView);
+                        builder.setPositiveButton(LocaleController.getString("OK", R.string.OK), null);
+                        builder.setNegativeButton("取消压缩", (dialog, which) ->
+                                org.telegram.chatair.ChatAirDigest.clear(currentAccount, dialog_id));
+                        showDialog(builder.create());
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        if (getParentActivity() == null) {
+                            return;
+                        }
+                        Toast.makeText(getParentActivity(), message, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
     private void processSelectedOption(int option) {
         if (selectedObject == null || getParentActivity() == null) {
             return;
@@ -25893,6 +25968,10 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 DialogsActivity fragment = new DialogsActivity(args);
                 fragment.setDelegate(this);
                 presentFragment(fragment);
+                break;
+            }
+            case OPTION_COMPRESS_CONTEXT: {
+                compressContext();
                 break;
             }
             case OPTION_VIEW_REASONING: {

@@ -6832,6 +6832,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
         // 把本地记忆与工具说明拼进 system prompt
         String effectivePrompt = ChatAirMemory.augmentPrompt(prompt);
+        // 再拼上更早对话的摘要（如果用户压缩过上下文）
+        effectivePrompt = org.telegram.chatair.ChatAirDigest.augmentPrompt(
+                currentAccount, msgObj.getDialogId(), effectivePrompt);
 
         // todo 旧协议兼容
         // 发送请求格式切换，多模态请求，以及旧模态请求（只能发送文本）
@@ -9621,6 +9624,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 break;
             }
 
+            // 这段已经被上下文摘要顶替，不再重复塞原文
+            if (messageObject.messageOwner != null && org.telegram.chatair.ChatAirDigest
+                    .isCovered(currentAccount, dialogId, messageObject.messageOwner.id)) {
+                continue;
+            }
+
             if (messageObject.type == 0 || messageObject.type == 1) {
 
                 // 只保留存储组图片的消息
@@ -10957,6 +10966,88 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     /**
      * 一轮流式输出结束：先把正文里的工具块执行一次（渲染层会剥掉它），再清掉流状态。
      */
+    /** 上下文压缩：把 transcript 交给模型做摘要。 */
+    public interface DigestCallback {
+        void onSuccess(String summary);
+
+        void onError(String message);
+    }
+
+    // 摘要提示词本身也是让模型写的，一句话就能出这种规整结构；这里刻意不写长
+    private static final String DIGEST_SYSTEM_PROMPT =
+            "你是一个对话摘要器，不是角色扮演者。把给你的聊天记录压缩成结构化摘要，优先级从高到低："
+                    + "1) 用户的说话风格偏好（语气、称呼、句子长短、格式、禁忌、常用表达及原话示例）；"
+                    + "2) 角色的固定设定（姓名、身份、性格、关系、世界观、限制）与当前动态状态（目标、情绪、位置、关系变化）；"
+                    + "3) 剧情关键事件与时间线、承诺约定、未解决线索。"
+                    + "只依据原文，不编造、不补充；原文没提的写“未提”；前后冲突以最新明确设定为准并标注[设定更新]。"
+                    + "删除寒暄、重复和没有信息量的内容。输出短条目，不要客套话，不要续写剧情。";
+
+    /**
+     * 让模型把这轮之前的历史压成摘要。走的是当前会话选中的服务商，非流式，后台线程执行。
+     */
+    public void requestContextDigest(TLRPC.User user, long dialogId, String transcript,
+                                     DigestCallback callback) {
+        new Thread(() -> {
+            try {
+                if (openAiService == null) {
+                    AndroidUtilities.runOnUIThread(() -> callback.onError("接口还没配置好，先去设置里填 API。"));
+                    return;
+                }
+                UserConfig uc = UserConfig.getInstance(currentAccount);
+                int aiModel = uc.aiModel;
+                if (user != null && (user.flags2 & MessagesController.UPDATE_MASK_CHAT_AIR_AI_MODEL) != 0
+                        && uc.aiModelList.containsKey(user.aiModel)) {
+                    aiModel = user.aiModel;
+                }
+                String aiModelReal = uc.getAiModelReal(aiModel, user != null ? user.id : 0);
+
+                if (uc.isJudgeByModelQwen(aiModel)) {
+                    openAiService.switchQwen(uc.apiKeyQwen, uc.apiServerQwen);
+                } else if (uc.isJudgeByModelBailian(aiModel)) {
+                    openAiService.switchBailian(uc.apiKeyBailian, uc.getApiServerBailian());
+                } else if (uc.isJudgeByModelAtomgit(aiModel)) {
+                    openAiService.switchAtomgit(uc.apiKeyAtomgit, uc.getApiServerAtomgit());
+                } else if (uc.isJudgeByModelDeepseek(aiModel)) {
+                    openAiService.switchDeepseek(uc.apiKeyDeepseek, uc.apiServerDeepseek);
+                } else {
+                    openAiService.switchDefault(uc.apiKey, uc.apiServer);
+                }
+
+                List<ChatMessage> list = new ArrayList<>();
+                ChatMessage sys = new ChatMessage();
+                sys.setRole(ChatMessageRole.SYSTEM.value());
+                sys.setContent(DIGEST_SYSTEM_PROMPT);
+                list.add(sys);
+                ChatMessage usr = new ChatMessage();
+                usr.setRole(ChatMessageRole.USER.value());
+                usr.setContent(transcript);
+                list.add(usr);
+
+                ChatCompletionRequest request = ChatCompletionRequest.builder()
+                        .model(aiModelReal)
+                        .build().setMessages(list);
+
+                ChatCompletionResult result = openAiService.createChatCompletion(request);
+                String text = null;
+                if (result != null && result.getChoices() != null && !result.getChoices().isEmpty()
+                        && result.getChoices().get(0).getMessage() != null) {
+                    text = result.getChoices().get(0).getMessage().getContent();
+                }
+                final String out = text;
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (TextUtils.isEmpty(out)) {
+                        callback.onError("模型没返回摘要，换个模型或稍后再试。");
+                    } else {
+                        callback.onSuccess(out);
+                    }
+                });
+            } catch (Throwable t) {
+                FileLog.e(t);
+                AndroidUtilities.runOnUIThread(() -> callback.onError(formatError(t)));
+            }
+        }).start();
+    }
+
     /**
      * 把服务端回报的词元用量写进这条回复，状态栏就不用再按字数猜了。
      */
