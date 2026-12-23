@@ -1194,7 +1194,9 @@ public class DialogCell extends BaseCell {
                 //配置输入状态
                 if (printingString != null) {
                     lastPrintString = printingString;
-                    printingStringType = MessagesController.getInstance(currentAccount).getPrintingStringType(currentDialogId, getTopicId());
+                    Integer printingTypeBoxed = MessagesController.getInstance(currentAccount).getPrintingStringType(currentDialogId, getTopicId());
+                    // chat-air：不显示「正在选贴纸」的小眼睛动画
+                    printingStringType = (printingTypeBoxed == null || printingTypeBoxed == 5) ? 0 : printingTypeBoxed;
                     StatusDrawable statusDrawable = Theme.getChatStatusDrawable(printingStringType);
                     int startPadding = 0;
                     if (statusDrawable != null) {

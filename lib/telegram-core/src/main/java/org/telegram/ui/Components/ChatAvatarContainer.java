@@ -674,7 +674,9 @@ public class ChatAvatarContainer extends FrameLayout implements NotificationCent
             //开启副标题动画
             try {
 //                int type = 0;
-                int type = MessagesController.getInstance(currentAccount).getPrintingStringType(parentFragment.getDialogId(), parentFragment.getThreadId());
+                Integer typeBoxed = MessagesController.getInstance(currentAccount).getPrintingStringType(parentFragment.getDialogId(), parentFragment.getThreadId());
+                // chat-air：没有「选贴纸」这种状态，一律按普通打字点点处理，避免空指针和小眼睛动画
+                int type = (typeBoxed == null || typeBoxed == 5) ? 0 : typeBoxed;
                 if (type == 5) {
                     subtitleTextView.replaceTextWithDrawable(statusDrawables[type], "**oo**");
                     statusDrawables[type].setColor(getThemedColor(Theme.key_chat_status));

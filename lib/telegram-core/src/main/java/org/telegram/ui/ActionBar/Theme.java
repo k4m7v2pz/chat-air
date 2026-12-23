@@ -5721,6 +5721,10 @@ public class Theme {
     }
 
     public static int getEventType() {
+        // chat-air：只服务自己，不要节日彩蛋（雪花、圣诞帽、万圣节南瓜、情人节爱心）。稳定优先。
+        if (true) {
+            return -1;
+        }
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(System.currentTimeMillis());
         int monthOfYear = calendar.get(Calendar.MONTH);
@@ -5740,6 +5744,10 @@ public class Theme {
     }
 
     public static Drawable getCurrentHolidayDrawable() {
+        // chat-air：同上，主界面 logo 上的节日装饰一律不画
+        if (true) {
+            return null;
+        }
         if ((System.currentTimeMillis() - lastHolidayCheckTime) >= 60 * 1000) {
             lastHolidayCheckTime = System.currentTimeMillis();
             Calendar calendar = Calendar.getInstance();
