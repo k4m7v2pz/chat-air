@@ -11,8 +11,8 @@ local.properties
 /apps/afat/play/
 
 # 本地凭证目录：内容不入库，只放行 README（给 agent 看的约定，兼作目录占位）
-/secrets/*
-!/secrets/README.md
+**/secrets/*
+!**/secrets/README.md
 
 # 系统/编辑器垃圾
 .DS_Store
